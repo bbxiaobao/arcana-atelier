@@ -1,0 +1,70 @@
+const STORAGE_KEY = 'arcana-atelier-save-v1';
+
+export const DEFAULT_STATE = {
+  xp: 0,
+  readingsCompleted: 0,
+  streak: 0,
+  bestStreak: 0,
+  settings: {
+    reversals: true,
+    deckScope: 'full', // 'full' | 'major'
+    hintsMode: 'peek', // 'off' | 'peek' | 'on'
+    sound: true,
+  },
+  traits: {
+    empathy: 0,
+    candor: 0,
+    grounding: 0,
+    intuition: 0,
+  },
+  // cardId -> { seen: number, correct: number, mastery: 0..3 }
+  mastery: {},
+  // querentId -> { trust: number, chaptersCompleted: number, choices: [{ chapter, label, outcomeSummary, cards, date }] }
+  chronicle: {},
+  // recent salon & chronicle readings (max 20)
+  journal: [],
+};
+
+export function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return DEFAULT_STATE;
+    const parsed = JSON.parse(raw);
+    return {
+      ...DEFAULT_STATE,
+      ...parsed,
+      settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
+      traits: { ...DEFAULT_STATE.traits, ...(parsed.traits || {}) },
+      mastery: parsed.mastery || {},
+      chronicle: parsed.chronicle || {},
+      journal: Array.isArray(parsed.journal) ? parsed.journal.slice(0, 20) : [],
+    };
+  } catch {
+    return DEFAULT_STATE;
+  }
+}
+
+export function saveState(state) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage quota or private-mode errors gracefully
+  }
+}
+
+export function computeMasteryLevel(entry) {
+  if (!entry || entry.seen === 0) return 0;
+  const accuracy = entry.correct / entry.seen;
+  if (entry.correct >= 3 && accuracy >= 0.75) return 3; // Mastered
+  if (entry.correct >= 1 && accuracy >= 0.5) return 2; // Familiar
+  return 1; // Encountered
+}
+
+export function resetAllState() {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore
+  }
+  return structuredClone ? structuredClone(DEFAULT_STATE) : JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
