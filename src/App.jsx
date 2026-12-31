@@ -304,7 +304,7 @@ export default function App() {
                 </div>
                 <h3>The Chronicle</h3>
                 <p>
-                  Four recurring visitors—Elena, Tomas, Mira, and Julian—return across three
+                  Four recurring visitors—Camila, Marcus, Mira, and Jae-Min—return across three
                   branching chapters. Draw cards, read faithfully, and guide their fate with counsel.
                 </p>
                 <div className="mode-card-foot">
