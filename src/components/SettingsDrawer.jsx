@@ -1,10 +1,22 @@
 import { useState } from 'react';
-import { RotateCcw, X } from 'lucide-react';
+import { Lock, RotateCcw, X } from 'lucide-react';
+import { CHIME_TIMBRES, PARLOR_CLOTHS } from '../data/keepsakes.js';
+import { playChime, setChimeTimbre } from '../utils/sound.js';
 
-export function SettingsDrawer({ open, settings, onUpdateSettings, onReset, onClose }) {
+export function SettingsDrawer({
+  open,
+  settings,
+  collectedCount = 0,
+  completedChapters = 0,
+  onUpdateSettings,
+  onReset,
+  onClose,
+}) {
   const [confirmingReset, setConfirmingReset] = useState(false);
 
   if (!open) return null;
+
+  const progress = { collected: collectedCount, chapters: completedChapters };
 
   const handleClose = () => {
     setConfirmingReset(false);
@@ -24,6 +36,62 @@ export function SettingsDrawer({ open, settings, onUpdateSettings, onReset, onCl
           <button type="button" className="icon-btn" onClick={handleClose} aria-label="Close settings">
             <X size={18} />
           </button>
+        </div>
+
+        <div className="setting-row">
+          <div className="setting-label">Parlor Cloth (Keepsakes)</div>
+          <p className="setting-desc">
+            Collect new table atmospheres simply by meeting cards and stories.
+          </p>
+          <div className="cloth-swatch-grid">
+            {PARLOR_CLOTHS.map((cloth) => {
+              const unlocked = cloth.isUnlocked(progress);
+              const active = (settings.cloth || 'parchment') === cloth.id;
+              return (
+                <button
+                  key={cloth.id}
+                  type="button"
+                  disabled={!unlocked}
+                  className={`cloth-swatch-btn ${active ? 'active' : ''} ${!unlocked ? 'locked' : ''}`}
+                  onClick={() => onUpdateSettings({ cloth: cloth.id })}
+                  title={unlocked ? cloth.desc : `Locked — ${cloth.hint}`}
+                >
+                  <span className="cloth-dot" style={{ background: cloth.swatch }}>
+                    {!unlocked && <Lock size={11} color="#f5ebd6" />}
+                  </span>
+                  <span className="cloth-name">{cloth.name}</span>
+                  {!unlocked && <span className="cloth-hint">{cloth.hint}</span>}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="setting-row">
+          <div className="setting-label">Chime Timbre</div>
+          <div className="segmented-control">
+            {CHIME_TIMBRES.map((chime) => {
+              const unlocked = chime.isUnlocked(progress);
+              const active = (settings.chime || 'brass') === chime.id;
+              return (
+                <button
+                  key={chime.id}
+                  type="button"
+                  disabled={!unlocked}
+                  className={`segmented-btn ${active ? 'active' : ''}`}
+                  title={unlocked ? chime.desc : chime.hint}
+                  onClick={() => {
+                    setChimeTimbre(chime.id);
+                    onUpdateSettings({ chime: chime.id });
+                    playChime(true, 'soft');
+                  }}
+                >
+                  {!unlocked ? '🔒 ' : ''}
+                  {chime.name.split(' ')[0]}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="setting-row">
@@ -104,9 +172,6 @@ export function SettingsDrawer({ open, settings, onUpdateSettings, onReset, onCl
 
         <div className="setting-row">
           <div className="setting-label">Parlor Sound Effects</div>
-          <p className="setting-desc">
-            Soft synthesized paper rustles, quill ticks, and brass chimes.
-          </p>
           <div className="segmented-control">
             <button
               type="button"
@@ -125,7 +190,11 @@ export function SettingsDrawer({ open, settings, onUpdateSettings, onReset, onCl
           </div>
         </div>
 
-        <div style={{ marginTop: 'auto', paddingTop: '1rem' }}>
+        <p className="ethics-whisper">
+          Tarot reflects stories and choices—it is never medical, legal, or crisis advice.
+        </p>
+
+        <div style={{ marginTop: 'auto', paddingTop: '0.6rem' }}>
           {!confirmingReset ? (
             <button
               type="button"
@@ -138,8 +207,8 @@ export function SettingsDrawer({ open, settings, onUpdateSettings, onReset, onCl
           ) : (
             <div className="reset-confirm-box" role="alert">
               <p>
-                This clears your saved daily card, journal, card notes, Chronicle choices &amp; traits,
-                completed Academy lessons, XP, and table settings on this device.
+                This clears your saved daily card, journal, card notes, postcards, Chronicle choices
+                &amp; traits, completed Academy lessons, XP, and table settings on this device.
               </p>
               <div style={{ display: 'flex', gap: '0.5rem' }}>
                 <button

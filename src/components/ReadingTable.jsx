@@ -787,7 +787,7 @@ export function ReadingTable({
               return (
                 <div className="critique-card-row" key={drawn.card.id}>
                   <div className={`critique-mini-thumb ${drawn.isReversed ? 'rev' : ''}`}>
-                    <CardArtwork card={drawn.card} eager />
+                    <CardArtwork card={drawn.card} eager isReversed={drawn.isReversed} />
                   </div>
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>

@@ -128,6 +128,12 @@ export function playFlip(enabled = true, { isMajor = false, isReversed = false }
   }
 }
 
+let activeTimbre = 'brass';
+
+export function setChimeTimbre(timbre = 'brass') {
+  activeTimbre = timbre;
+}
+
 export function playChime(enabled = true, variant = 'soft') {
   if (!enabled) return;
   const bus = ensureBus();
@@ -147,22 +153,26 @@ export function playChime(enabled = true, variant = 'soft') {
   };
   const notes = noteSets[variant] || noteSets.soft;
   const peak = variant === 'complete' ? 0.055 : variant === 'major' ? 0.045 : 0.036;
+  const wave = activeTimbre === 'harp' ? 'triangle' : 'sine';
+  const pitchMult = activeTimbre === 'crystal' ? 1.5 : 1;
+  const tail = activeTimbre === 'harp' ? 0.62 : activeTimbre === 'crystal' ? 1.25 : 0.92;
+  const spacing = activeTimbre === 'harp' ? 0.055 : 0.075;
 
   notes.forEach((freq, idx) => {
-    const start = now + idx * 0.075;
+    const start = now + idx * spacing;
     const osc = ctx.createOscillator();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(jitter(freq, 0.008), start);
+    osc.type = wave;
+    osc.frequency.setValueAtTime(jitter(freq * pitchMult, 0.008), start);
 
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.linearRampToValueAtTime(peak, start + 0.018);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.92);
+    gain.gain.linearRampToValueAtTime(activeTimbre === 'crystal' ? peak * 0.72 : peak, start + (activeTimbre === 'harp' ? 0.008 : 0.018));
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + tail);
 
     osc.connect(gain);
     gain.connect(out);
     osc.start(start);
-    osc.stop(start + 0.98);
+    osc.stop(start + tail + 0.06);
   });
 }
 

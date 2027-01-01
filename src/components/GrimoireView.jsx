@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, RotateCw, Search, X } from 'lucide-react';
 import { FULL_DECK, getCardById, getSuitLabel } from '../data/deck.js';
-import { computeMasteryLevel } from '../utils/storage.js';
 import { CardArtwork } from './CardArtwork.jsx';
 import { TarotCard } from './TarotCard.jsx';
 import { OrnamentDivider } from './OrnamentDivider.jsx';
@@ -48,16 +47,23 @@ export function GrimoireView({
   const [previewReversed, setPreviewReversed] = useState(false);
   const [modalTab, setModalTab] = useState('intuition'); // 'intuition' | 'symbols' | 'reversals'
 
+  const [collectionFilter, setCollectionFilter] = useState('all'); // 'all' | 'collected' | 'gilded' | 'veiled'
+
   const closeModal = () => {
     setSelectedCard(null);
     onClearInitialCard?.();
   };
 
-  const seenCount = FULL_DECK.filter((c) => computeMasteryLevel(mastery[c.id]) > 0).length;
+  const seenCount = FULL_DECK.filter((c) => (mastery[c.id]?.seen || 0) > 0).length;
+  const gildedCount = FULL_DECK.filter((c) => (mastery[c.id]?.seen || 0) >= 3).length;
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return FULL_DECK.filter((card) => {
+      const seen = mastery[card.id]?.seen || 0;
+      if (collectionFilter === 'collected' && seen === 0) return false;
+      if (collectionFilter === 'gilded' && seen < 3) return false;
+      if (collectionFilter === 'veiled' && seen > 0) return false;
       if (filter === 'major' && card.arcana !== 'major') return false;
       if (['wands', 'cups', 'swords', 'pentacles'].includes(filter) && card.suit !== filter) return false;
       if (stageFilter !== 'all') {
@@ -72,7 +78,7 @@ export function GrimoireView({
         (card.reversalLens?.mode || '').toLowerCase().includes(q)
       );
     });
-  }, [filter, stageFilter, query]);
+  }, [filter, stageFilter, query, collectionFilter, mastery]);
 
   const openCard = (card) => {
     setPreviewReversed(false);
@@ -88,16 +94,34 @@ export function GrimoireView({
     <section className="fade-in">
       <div style={{ textAlign: 'center', maxWidth: '660px', margin: '0 auto 1rem' }}>
         <div className="eyebrow">
-          Deck Codex · {seenCount}/78 Met So Far
+          Collector’s Album · {seenCount}/78 Bloomed · {gildedCount} Gilded
         </div>
         <h1 className="display-heading" style={{ fontSize: 'clamp(1.7rem, 3.2vw, 2.35rem)', marginTop: '0.35rem' }}>
           The Seventy-Eight Plates
         </h1>
         <p className="italic-lead" style={{ margin: '0.45rem 0 0', fontSize: '1.08rem' }}>
-          Compare all four Fives side by side, study visual anchors, practice spoken reading
-          voice, and keep your own intuitive notes on every plate.
+          Every card rests softly veiled until you pull it—blooming into full color on your first
+          meeting, and earning a gilded botanical seal after three. (Tap any card to peek anytime.)
         </p>
         <OrnamentDivider compact />
+      </div>
+
+      <div className="album-filter-strip" aria-label="Album progress filter">
+        {[
+          ['all', `All (78)`],
+          ['collected', `Bloomed (${seenCount})`],
+          ['gilded', `Gilded (${gildedCount})`],
+          ['veiled', `Veiled (${78 - seenCount})`],
+        ].map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            className={`album-pill ${collectionFilter === key ? 'active' : ''}`}
+            onClick={() => setCollectionFilter(key)}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
       <div className="grimoire-toolbar">
@@ -149,19 +173,26 @@ export function GrimoireView({
       {filtered.length === 0 ? (
         <div className="sheet" style={{ textAlign: 'center' }}>
           <p className="italic-lead" style={{ margin: 0 }}>
-            No plates match that filter. Try switching ranks or clearing the search.
+            No plates match that filter yet. Pull a few cards or switch tabs to browse.
           </p>
         </div>
       ) : (
         <div className="grimoire-grid">
           {filtered.map((card) => {
-            const level = computeMasteryLevel(mastery[card.id]);
+            const seenTimes = mastery[card.id]?.seen || 0;
+            const isGilded = seenTimes >= 3;
+            const isVeiled = seenTimes === 0;
             const hasNote = Boolean(studyNotes[card.id]?.trim());
+            const statusText = isGilded
+              ? `Gilded · Met ${seenTimes}×`
+              : seenTimes > 0
+                ? `Bloomed · Met ${seenTimes}×`
+                : 'Veiled · Tap to peek';
             return (
               <button
                 key={card.id}
                 type="button"
-                className="grimoire-tile"
+                className={`grimoire-tile ${isVeiled ? 'tile-veiled' : isGilded ? 'tile-gilded' : 'tile-bloomed'}`}
                 onClick={() => openCard(card)}
               >
                 <div className="grimoire-mini-card">
@@ -169,8 +200,9 @@ export function GrimoireView({
                     <span>{card.numeral}</span>
                     <span className="plate-element-tag">{card.element}</span>
                   </div>
-                  <div style={{ flex: 1, padding: '2px', minHeight: 0 }}>
+                  <div style={{ flex: 1, padding: '2px', minHeight: 0, position: 'relative' }}>
                     <CardArtwork card={card} />
+                    {isVeiled && <div className="tile-linen-veil" aria-hidden="true" />}
                   </div>
                   <div className="plate-footer" style={{ padding: '3px 2px 2px' }}>
                     <div className="plate-title" style={{ fontSize: '0.56rem' }}>
@@ -178,16 +210,10 @@ export function GrimoireView({
                     </div>
                   </div>
                 </div>
-                <div
-                  className="mastery-pips"
-                  title={`${level > 0 ? `Met ${mastery[card.id]?.seen || 1}×` : 'Not yet pulled'}${hasNote ? ' · Personal note saved' : ''}`}
-                >
-                  {[1, 2, 3].map((pip) => (
-                    <span
-                      key={pip}
-                      className={`mastery-pip ${level >= pip ? (level === 3 ? 'mastered' : 'filled') : ''}`}
-                    />
-                  ))}
+                <div className="collector-badge-row" title={`${statusText}${hasNote ? ' · Personal note saved' : ''}`}>
+                  <span className={`collector-glyph ${isGilded ? 'gilded' : isVeiled ? 'veiled' : 'bloom'}`}>
+                    {isGilded ? '✦ Gilded' : isVeiled ? 'Veiled' : `Met ${seenTimes}×`}
+                  </span>
                   {hasNote && <span className="note-dot" title="Personal note" />}
                 </div>
               </button>

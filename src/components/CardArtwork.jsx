@@ -36,48 +36,53 @@ function SuitGlyph({ suit, cx, cy, size = 1 }) {
   if (suit === 'wands') {
     return (
       <g transform={`translate(${cx},${cy}) scale(${s})`}>
-        <line x1="0" y1="-13" x2="0" y2="13" stroke={GOLD} strokeWidth="2.8" strokeLinecap="round" />
-        <line x1="-0.6" y1="-11" x2="-0.6" y2="11" stroke={CHAMPAGNE} strokeWidth="0.65" opacity="0.7" />
-        <ellipse cx="-4.2" cy="-4.5" rx="3.4" ry="1.5" fill={SAGE} stroke={BG_DEEP} strokeWidth="0.45" transform="rotate(-30 -4.2 -4.5)" />
-        <ellipse cx="4.2" cy="2.5" rx="3.4" ry="1.5" fill={SAGE} stroke={BG_DEEP} strokeWidth="0.45" transform="rotate(30 4.2 2.5)" />
-        <ellipse cx="-3.6" cy="6.5" rx="2.6" ry="1.2" fill={SAGE} stroke={BG_DEEP} strokeWidth="0.4" transform="rotate(-24 -3.6 6.5)" />
-        <circle cx="0" cy="-13" r="2.4" fill={ROSE} stroke={CHAMPAGNE} strokeWidth="0.55" />
+        <path d="M-1.5,-13.5 L1.5,-13.5 L1.9,13.5 L-1.9,13.5 Z" fill="#8b6533" stroke={BG_DEEP} strokeWidth="0.6" />
+        <line x1="-0.45" y1="-12" x2="-0.45" y2="12" stroke={GOLD} strokeWidth="0.95" opacity="0.85" />
+        <line x1="0.8" y1="-10" x2="0.8" y2="10" stroke="#4c3318" strokeWidth="0.5" opacity="0.7" />
+        <path d="M-1.2,-4.5 Q-6.5,-8.5 -8.2,-4.2 Q-5.2,-2.2 -1.2,-4.5 Z" fill="#526c53" stroke={GOLD_DIM} strokeWidth="0.45" />
+        <path d="M1.2,2.2 Q6.5,-1.5 8.2,2.8 Q5.2,4.6 1.2,2.2 Z" fill="#526c53" stroke={GOLD_DIM} strokeWidth="0.45" />
+        <path d="M-1.2,7.2 Q-5.5,4.2 -6.8,7.6 Q-4.5,9.1 -1.2,7.2 Z" fill="#3f5741" stroke={GOLD_DIM} strokeWidth="0.4" />
+        <circle cx="0" cy="-13.6" r="2.6" fill={ROSE_DEEP} stroke={GOLD} strokeWidth="0.6" />
+        <circle cx="-0.4" cy="-14" r="1.1" fill={ROSE} opacity="0.9" />
       </g>
     );
   }
   if (suit === 'cups') {
     return (
       <g transform={`translate(${cx},${cy}) scale(${s})`}>
-        <path d="M-8.5,-9.5 L8.5,-9.5 C8,2 3.8,5.2 0,5.2 C-3.8,5.2 -8,2 -8.5,-9.5 Z" fill={CHAMPAGNE} stroke={GOLD} strokeWidth="0.95" />
-        <path d="M-6.2,-7.8 L6.2,-7.8" stroke={GOLD_DIM} strokeWidth="0.6" />
-        <path d="M-5.5,-3 Q0,1.5 5.5,-3" fill="none" stroke={GOLD_DIM} strokeWidth="0.6" opacity="0.7" />
-        <line x1="0" y1="5.2" x2="0" y2="11.2" stroke={GOLD} strokeWidth="1.9" />
-        <circle cx="0" cy="8" r="1.4" fill={CHAMPAGNE} stroke={GOLD} strokeWidth="0.45" />
-        <ellipse cx="0" cy="11.8" rx="6" ry="1.9" fill={GOLD} stroke={CHAMPAGNE} strokeWidth="0.4" />
+        <path d="M-8.8,-9.5 L8.8,-9.5 C8.2,1.8 4.1,5.2 0,5.2 C-4.1,5.2 -8.2,1.8 -8.8,-9.5 Z" fill="#a88444" stroke={BG_DEEP} strokeWidth="0.7" />
+        <path d="M-6.4,-8.2 L6.4,-8.2 C5.8,0.6 2.8,3.2 -0.2,3.2 C-2.8,3.2 -5.4,0.8 -6.4,-8.2 Z" fill={GOLD} opacity="0.65" />
+        <path d="M-7,-7.6 L7,-7.6" stroke={CHAMPAGNE} strokeWidth="0.55" opacity="0.75" />
+        <path d="M-5.2,-2.8 Q0,1.6 5.2,-2.8" fill="none" stroke={BG_DEEP} strokeWidth="0.65" opacity="0.55" />
+        <line x1="0" y1="5.2" x2="0" y2="11.2" stroke={GOLD} strokeWidth="2.1" />
+        <circle cx="0" cy="8" r="1.5" fill={GOLD_DIM} stroke={CHAMPAGNE} strokeWidth="0.4" />
+        <ellipse cx="0" cy="11.9" rx="6.4" ry="2.1" fill="#8d6c32" stroke={GOLD} strokeWidth="0.5" />
       </g>
     );
   }
   if (suit === 'swords') {
     return (
       <g transform={`translate(${cx},${cy}) scale(${s})`}>
-        <path d="M0,-15 L2.7,-9.5 L2.2,5 L-2.2,5 L-2.7,-9.5 Z" fill={SILVER} stroke={CHAMPAGNE} strokeWidth="0.45" />
-        <line x1="0" y1="-12" x2="0" y2="4.5" stroke={BG_DEEP} strokeWidth="0.5" opacity="0.55" />
-        <path d="M-7.5,5.5 Q0,4 7.5,5.5" fill="none" stroke={GOLD} strokeWidth="2.3" strokeLinecap="round" />
-        <line x1="0" y1="5.5" x2="0" y2="12.2" stroke={ROSE_DEEP} strokeWidth="2.2" />
-        <circle cx="0" cy="13.2" r="2.1" fill={GOLD} stroke={CHAMPAGNE} strokeWidth="0.4" />
+        <path d="M0,-15.5 L2.9,-9.5 L2.3,5.2 L-2.3,5.2 L-2.9,-9.5 Z" fill="#9ca8ae" stroke={BG_DEEP} strokeWidth="0.55" />
+        <path d="M0,-14.8 L2.1,-9.5 L1.6,4.8 L0,4.8 Z" fill={SILVER} opacity="0.88" />
+        <line x1="0" y1="-12.5" x2="0" y2="4.5" stroke={BG_DEEP} strokeWidth="0.55" opacity="0.55" />
+        <path d="M-8,5.8 Q0,4.1 8,5.8" fill="none" stroke={GOLD} strokeWidth="2.4" strokeLinecap="round" />
+        <line x1="0" y1="5.8" x2="0" y2="12.2" stroke={ROSE_DEEP} strokeWidth="2.3" />
+        <circle cx="0" cy="13.4" r="2.2" fill={GOLD_DIM} stroke={GOLD} strokeWidth="0.5" />
       </g>
     );
   }
   return (
     <g transform={`translate(${cx},${cy}) scale(${s})`}>
-      <circle cx="0" cy="0" r="10.8" fill={BG_DEEP} stroke={GOLD} strokeWidth="1.3" />
-      <circle cx="0" cy="0" r="8.8" fill="none" stroke={GOLD_DIM} strokeWidth="0.55" strokeDasharray="1.8 1.4" />
+      <circle cx="0" cy="0" r="11.2" fill="#1b1418" stroke={GOLD} strokeWidth="1.4" />
+      <circle cx="0" cy="0" r="8.8" fill="none" stroke={GOLD_DIM} strokeWidth="0.65" strokeDasharray="1.8 1.3" />
       <polygon
-        points="0,-8.1 2.2,-2.2 8.1,-2.2 3.3,1.4 5,7.2 0,3.6 -5,7.2 -3.3,1.4 -8.1,-2.2 -2.2,-2.2"
-        fill={GOLD}
+        points="0,-8.2 2.2,-2.2 8.2,-2.2 3.3,1.4 5.1,7.3 0,3.6 -5.1,7.3 -3.3,1.4 -8.2,-2.2 -2.2,-2.2"
+        fill="#a88444"
         stroke={CHAMPAGNE}
         strokeWidth="0.45"
       />
+      <circle cx="0" cy="0.2" r="2.1" fill={BG_DEEP} stroke={GOLD} strokeWidth="0.45" />
     </g>
   );
 }
@@ -187,14 +192,14 @@ function MinorScenicCue({ suit, number }) {
   return null;
 }
 
-function CourtOverlay({ suit, number }) {
+function CourtOverlay({ suit, number, isReversed = false }) {
   const rankMap = { 11: 'PAGE', 12: 'KNIGHT', 13: 'QUEEN', 14: 'KING' };
   const rank = rankMap[number] || 'COURT';
 
   return (
     <g>
       {/* Ornate Cameo Medallion */}
-      <ellipse cx="50" cy="64" rx="23" ry="31" fill={BG_DEEP} fillOpacity="0.78" stroke={GOLD} strokeWidth="1.05" />
+      <ellipse cx="50" cy="64" rx="23.5" ry="31.5" fill={BG_DEEP} fillOpacity="0.86" stroke={GOLD} strokeWidth="1.15" />
       <ellipse cx="50" cy="64" rx="20" ry="27.5" fill="none" stroke={GOLD_DIM} strokeWidth="0.6" strokeDasharray="2.5 2" />
 
       {/* Rank Crown / Crest */}
@@ -211,26 +216,33 @@ function CourtOverlay({ suit, number }) {
         <path d="M42 46 Q50 37 58 46" fill="none" stroke={GOLD} strokeWidth="1.9" />
       )}
 
-      <SuitGlyph suit={suit} cx={50} cy={68} size={1.48} />
+      <SuitGlyph suit={suit} cx={50} cy={68} size={1.5} />
 
-      <rect x="26" y="100" width="48" height="12.5" rx="2" fill={BG_DEEP} stroke={GOLD} strokeWidth="0.8" />
-      <text
-        x="50"
-        y="109"
-        textAnchor="middle"
-        fill={CHAMPAGNE}
-        fontSize="6.8"
-        fontFamily="Cinzel, Georgia, serif"
-        letterSpacing="1.6"
-        fontWeight="600"
-      >
-        {rank}
-      </text>
+      <g transform={isReversed ? 'rotate(180 50 106.25)' : undefined}>
+        <rect x="26" y="100" width="48" height="12.5" rx="2" fill={BG_DEEP} stroke={GOLD} strokeWidth="0.8" />
+        <text
+          x="50"
+          y="109"
+          textAnchor="middle"
+          fill={CHAMPAGNE}
+          fontSize="6.8"
+          fontFamily="Cinzel, Georgia, serif"
+          letterSpacing="1.6"
+          fontWeight="600"
+        >
+          {rank}
+        </text>
+      </g>
     </g>
   );
 }
 
-export function CardArtwork({ card, className = 'plate-artwork-svg', eager = false }) {
+export function CardArtwork({
+  card,
+  className = 'plate-artwork-svg',
+  eager = false,
+  isReversed = false,
+}) {
   if (!card) return null;
 
   const imgLoading = eager ? 'eager' : 'lazy';
@@ -239,21 +251,20 @@ export function CardArtwork({ card, className = 'plate-artwork-svg', eager = fal
     ? `${card.name} — ${card.imagery}`
     : `${card.name} gilded botanical tarot illustration`;
 
-  if (card.arcana === 'major') {
-    const src = getPlateSrc(card.id);
-    if (src) {
-      return (
-        <div className="card-art-layer">
-          <img
-            src={src}
-            alt={altText}
-            className="plate-artwork-img"
-            loading={imgLoading}
-            decoding={imgDecoding}
-          />
-        </div>
-      );
-    }
+  // Use bespoke full-bleed painted botanical plate whenever present (all 22 Majors + hero Minors!)
+  const bespokeSrc = getPlateSrc(card.id);
+  if (bespokeSrc) {
+    return (
+      <div className="card-art-layer">
+        <img
+          src={bespokeSrc}
+          alt={altText}
+          className="plate-artwork-img"
+          loading={imgLoading}
+          decoding={imgDecoding}
+        />
+      </div>
+    );
   }
 
   const suitSrc = getPlateSrc(`suit-${card.suit || 'wands'}`);
@@ -277,10 +288,18 @@ export function CardArtwork({ card, className = 'plate-artwork-svg', eager = fal
         role="img"
         aria-label={altText}
       >
+        <defs>
+          <radialGradient id={`halo-${card.id}`} cx="50%" cy="50%" r="52%">
+            <stop offset="0%" stopColor="#1b141a" stopOpacity="0.88" />
+            <stop offset="72%" stopColor="#140f13" stopOpacity="0.5" />
+            <stop offset="100%" stopColor="#110d11" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <ellipse cx="50" cy="70" rx="33" ry="48" fill={`url(#halo-${card.id})`} />
         {card.number === 1 ? (
           <AceOverlay suit={card.suit} />
         ) : card.number >= 11 ? (
-          <CourtOverlay suit={card.suit} number={card.number} />
+          <CourtOverlay suit={card.suit} number={card.number} isReversed={isReversed} />
         ) : (
           <g>
             <MinorScenicCue suit={card.suit} number={card.number} />

@@ -1,6 +1,7 @@
 import { ArrowRight, Check, Heart, ScrollText, Sparkles } from 'lucide-react';
 import { QUERENTS, TRAIT_META } from '../data/stories.js';
 import { SPREADS } from '../data/spreads.js';
+import { CHAPTER_CONTENT_TAGS } from '../data/keepsakes.js';
 import { OrnamentDivider } from './OrnamentDivider.jsx';
 
 export function ChronicleView({ chronicleState, traits, onStartChapter, onCheckIn }) {
@@ -34,6 +35,7 @@ export function ChronicleView({ chronicleState, traits, onStartChapter, onCheckI
           const spread = SPREADS[chapterData.spreadId];
           const lastChoice = progress.choices?.[progress.choices.length - 1];
           const bond = progress.trust || 0;
+          const contentTag = !allDone ? CHAPTER_CONTENT_TAGS[`${querent.id}-${chapterData.chapter}`] : null;
 
           return (
             <article className="querent-card" key={querent.id}>
@@ -46,11 +48,18 @@ export function ChronicleView({ chronicleState, traits, onStartChapter, onCheckI
                   <div className="eyebrow" style={{ fontSize: '0.62rem' }}>
                     {querent.motif}
                   </div>
-                  {bond > 0 && (
-                    <span className="querent-bond-pill" title={`Parlor warmth: ${bond}`}>
-                      <Heart size={10} fill="currentColor" /> Bond {bond}
-                    </span>
-                  )}
+                  <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                    {contentTag && (
+                      <span className="content-note-pill" title="Gentle theme notice">
+                        {contentTag}
+                      </span>
+                    )}
+                    {bond > 0 && (
+                      <span className="querent-bond-pill" title={`Parlor warmth: ${bond}`}>
+                        <Heart size={10} fill="currentColor" /> Bond {bond}
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <h3>{querent.name}</h3>
                 <div style={{ fontSize: '0.9rem', fontStyle: 'italic', color: 'var(--ink-muted)' }}>

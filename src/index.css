@@ -2986,3 +2986,301 @@ img {
     font-size: 0.52rem;
   }
 }
+
+/* =====================================================================
+   PHASE 3 — VEILED-TO-GILDED ALBUM, PARLOR CLOTHS, KEEPSAKES & TAGS
+   ===================================================================== */
+
+/* Alternate Parlor Cloth Themes */
+:root[data-cloth='rose'] {
+  --parchment-base: #efe2e1;
+  --parchment-light: #fbf4f3;
+  --parchment-mid: #e5d1d2;
+  --parchment-deep: #d4b9bc;
+  --parchment-edge: #bc9a9e;
+  --gold: #9a6d37;
+  --gold-bright: #be8c4c;
+  --rule-gold: rgba(154, 109, 55, 0.44);
+}
+:root[data-cloth='rose'] body {
+  background-image:
+    radial-gradient(ellipse at 50% 35%, rgba(255, 245, 246, 0.84), rgba(235, 211, 213, 0.68) 80%),
+    url('./assets/parchment-bg.jpg');
+}
+
+:root[data-cloth='moss'] {
+  --parchment-base: #e3e8dc;
+  --parchment-light: #f4f7f0;
+  --parchment-mid: #d3ddcb;
+  --parchment-deep: #bccab2;
+  --parchment-edge: #9aad8e;
+  --gold: #8c6e2f;
+  --gold-bright: #b08d42;
+  --ink-primary: #20261e;
+  --ink-secondary: #3e4a3a;
+  --ink-muted: #5d6c57;
+}
+:root[data-cloth='moss'] body {
+  background-image:
+    radial-gradient(ellipse at 50% 35%, rgba(244, 248, 239, 0.86), rgba(210, 222, 200, 0.72) 80%),
+    url('./assets/parchment-bg.jpg');
+}
+
+:root[data-cloth='obsidian'] {
+  --parchment-base: #161017;
+  --parchment-light: #241b24;
+  --parchment-mid: #1d151e;
+  --parchment-deep: #110c12;
+  --parchment-edge: #4e3b46;
+  --ink-primary: #f5ebd8;
+  --ink-secondary: #d7c7b4;
+  --ink-muted: #a9988c;
+  --ink-faint: #786963;
+  --gold: #d4af65;
+  --gold-bright: #e9c983;
+  --gold-soft: rgba(212, 175, 101, 0.18);
+  --rule: rgba(212, 175, 101, 0.22);
+  --rule-strong: rgba(212, 175, 101, 0.42);
+  --rule-gold: rgba(212, 175, 101, 0.5);
+  --shadow-sheet: 0 14px 36px rgba(6, 3, 7, 0.55), inset 0 1px 0 rgba(245, 235, 216, 0.08);
+  --shadow-card: 0 12px 30px rgba(4, 2, 5, 0.58), 0 2px 8px rgba(4, 2, 5, 0.42);
+}
+:root[data-cloth='obsidian'] body {
+  background-image:
+    radial-gradient(ellipse at 50% 18%, rgba(56, 35, 52, 0.85), rgba(18, 12, 19, 0.98) 78%);
+}
+:root[data-cloth='obsidian'] .site-header {
+  background: rgba(24, 17, 24, 0.92);
+  border-bottom-color: rgba(212, 175, 101, 0.24);
+}
+:root[data-cloth='obsidian'] .sheet,
+:root[data-cloth='obsidian'] .drawer-panel,
+:root[data-cloth='obsidian'] .mode-card,
+:root[data-cloth='obsidian'] .querent-card,
+:root[data-cloth='obsidian'] .spread-choice-card,
+:root[data-cloth='obsidian'] .choice-card,
+:root[data-cloth='obsidian'] .anchor-item,
+:root[data-cloth='obsidian'] .meaning-box {
+  background: rgba(33, 25, 34, 0.94);
+  color: var(--ink-primary);
+}
+:root[data-cloth='obsidian'] .postcard-banner {
+  background: linear-gradient(135deg, rgba(44, 31, 41, 0.96), rgba(29, 21, 30, 0.94));
+}
+:root[data-cloth='obsidian'] .nav-tab.active,
+:root[data-cloth='obsidian'] .rank-chip,
+:root[data-cloth='obsidian'] .icon-btn,
+:root[data-cloth='obsidian'] .stage-select,
+:root[data-cloth='obsidian'] .search-input,
+:root[data-cloth='obsidian'] .study-note-area {
+  background: rgba(41, 31, 42, 0.9);
+  color: var(--ink-primary);
+  border-color: rgba(212, 175, 101, 0.3);
+}
+:root[data-cloth='obsidian'] .btn-primary {
+  background: var(--gold);
+  color: #191118;
+  border-color: var(--gold-bright);
+}
+:root[data-cloth='obsidian'] .btn-primary:hover {
+  background: var(--gold-bright);
+}
+:root[data-cloth='obsidian'] .modal-tab.active {
+  background: var(--gold);
+  color: #1a1218;
+}
+:root[data-cloth='obsidian'] .atelier-colophon {
+  border-top-color: rgba(212, 175, 101, 0.18);
+}
+
+/* Veiled-to-Gilded Collector's Album */
+.album-filter-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-bottom: 0.85rem;
+}
+
+.album-pill {
+  background: transparent;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  padding: 0.28rem 0.72rem;
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: all 0.18s var(--ease-out);
+}
+
+.album-pill:hover {
+  color: var(--ink-primary);
+  border-color: var(--gold);
+}
+
+.album-pill.active {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #1d1410;
+}
+
+.tile-veiled .grimoire-mini-card {
+  filter: saturate(0.32) brightness(0.86);
+  opacity: 0.84;
+  transition: filter 0.25s ease, opacity 0.25s ease;
+}
+
+.tile-veiled:hover .grimoire-mini-card {
+  filter: saturate(0.85) brightness(1);
+  opacity: 1;
+}
+
+.tile-linen-veil {
+  position: absolute;
+  inset: 2px;
+  border-radius: 3px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(244, 232, 206, 0.18), rgba(28, 20, 26, 0.42));
+  border: 1px dashed rgba(215, 180, 109, 0.35);
+}
+
+.tile-gilded .grimoire-mini-card {
+  box-shadow: 0 0 0 1.5px var(--gold-bright), 0 8px 20px rgba(157, 118, 43, 0.28);
+}
+
+.collector-badge-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  margin-top: 0.15rem;
+}
+
+.collector-glyph {
+  font-family: var(--font-display);
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.collector-glyph.veiled {
+  color: var(--ink-faint);
+}
+
+.collector-glyph.bloom {
+  color: var(--ink-muted);
+}
+
+.collector-glyph.gilded {
+  color: var(--gold);
+}
+
+/* Cloth Swatches in SettingsDrawer */
+.cloth-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.45rem;
+  margin-top: 0.35rem;
+}
+
+.cloth-swatch-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  padding: 0.48rem 0.55rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--rule);
+  background: rgba(250, 245, 234, 0.4);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.18s ease, transform 0.16s ease;
+}
+
+.cloth-swatch-btn.active {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold);
+}
+
+.cloth-swatch-btn.locked {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cloth-dot {
+  width: 100%;
+  height: 18px;
+  border-radius: 3px;
+  border: 1px solid rgba(78, 61, 47, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cloth-name {
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--ink-primary);
+}
+
+.cloth-hint {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+/* Keepsake unlock whisper toast */
+.keepsake-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 120;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.68rem 1.05rem;
+  border-radius: 999px;
+  border: 1px solid var(--gold-bright);
+  background: #231920;
+  color: #f6e7c8;
+  font-family: var(--font-display);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 12px 28px rgba(10, 6, 10, 0.45);
+  cursor: pointer;
+  max-width: calc(100vw - 2rem);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Gentle chapter content tag & ethics note */
+.content-note-pill {
+  padding: 0.14rem 0.46rem;
+  border-radius: 999px;
+  border: 1px solid var(--rule-strong);
+  font-family: var(--font-display);
+  font-size: 0.54rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.ethics-whisper {
+  margin: 0.4rem 0 0;
+  font-family: var(--font-italic);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--ink-muted);
+  text-align: center;
+}

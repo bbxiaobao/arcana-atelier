@@ -95,7 +95,7 @@ export function TarotCard({
                   <span className="plate-element-tag">{card.element}</span>
                 </div>
                 <div className="plate-artwork-wrap">
-                  <CardArtwork card={card} eager={eager || flipped} />
+                  <CardArtwork card={card} eager={eager || flipped} isReversed={isReversed} />
                 </div>
                 <div className="plate-footer">
                   <div className="plate-title" title={card.name}>

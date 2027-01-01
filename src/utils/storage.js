@@ -10,6 +10,8 @@ export const DEFAULT_STATE = {
     deckScope: 'full', // 'full' | 'major'
     hintsMode: 'peek', // 'off' | 'peek' | 'on'
     sound: true,
+    cloth: 'parchment', // 'parchment' | 'obsidian' | 'rose' | 'moss'
+    chime: 'brass', // 'brass' | 'crystal' | 'harp'
   },
   traits: {
     empathy: 0,

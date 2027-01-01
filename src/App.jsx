@@ -16,9 +16,10 @@ import {
 import { FULL_DECK, getCardById, getCardOrientationData } from './data/deck.js';
 import { SPREAD_LIST } from './data/spreads.js';
 import { QUERENTS, SALON_PROMPTS, buildChroniclePostcard } from './data/stories.js';
+import { CHIME_TIMBRES, PARLOR_CLOTHS } from './data/keepsakes.js';
 import { ACADEMY_LESSONS } from './data/foundations.js';
 import { drawCards, getMasterRank } from './utils/readingEngine.js';
-import { playFlip, playPaperRustle, playSealStamp } from './utils/sound.js';
+import { playFlip, playPaperRustle, playSealStamp, setChimeTimbre } from './utils/sound.js';
 import {
   computeMasteryLevel,
   loadState,
@@ -52,6 +53,7 @@ export default function App() {
   const [activeSession, setActiveSession] = useState(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [grimoireExternalCard, setGrimoireExternalCard] = useState(null);
+  const [unlockToast, setUnlockToast] = useState(null);
   const [pendingDaily, setPendingDaily] = useState(() =>
     drawCards(1, { scope: 'full', reversals: true })[0]
   );
@@ -61,8 +63,38 @@ export default function App() {
   }, [state]);
 
   useEffect(() => {
+    const cloth = state.settings.cloth || 'parchment';
+    document.documentElement.setAttribute('data-cloth', cloth);
+  }, [state.settings.cloth]);
+
+  useEffect(() => {
+    setChimeTimbre(state.settings.chime || 'brass');
+  }, [state.settings.chime]);
+
+  useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [view]);
+
+  useEffect(() => {
+    if (!unlockToast) return undefined;
+    const id = setTimeout(() => setUnlockToast(null), 4600);
+    return () => clearTimeout(id);
+  }, [unlockToast]);
+
+  const checkKeepsakeUnlocks = (prevProgress, nextProgress) => {
+    for (const cloth of PARLOR_CLOTHS) {
+      if (!cloth.isUnlocked(prevProgress) && cloth.isUnlocked(nextProgress)) {
+        setUnlockToast(`New parlor cloth unlocked: ${cloth.name}`);
+        return;
+      }
+    }
+    for (const chime of CHIME_TIMBRES) {
+      if (!chime.isUnlocked(prevProgress) && chime.isUnlocked(nextProgress)) {
+        setUnlockToast(`New chime timbre unlocked: ${chime.name}`);
+        return;
+      }
+    }
+  };
 
   const todayKey = getTodayKey();
   const savedDaily =
@@ -101,6 +133,13 @@ export default function App() {
       isMajor: chosen.card.arcana === 'major',
       isReversed: chosen.isReversed,
     });
+    const isNewCard = !(state.mastery[chosen.card.id]?.seen > 0);
+    if (isNewCard) {
+      checkKeepsakeUnlocks(
+        { collected: collectedCount, chapters: completedChapters },
+        { collected: collectedCount + 1, chapters: completedChapters }
+      );
+    }
     setState((prev) => {
       const current = prev.mastery[chosen.card.id] || { seen: 0, correct: 0 };
       const entry = {
@@ -185,6 +224,22 @@ export default function App() {
   };
 
   const handleReadingComplete = (result) => {
+    const newlyMetIds = new Set(
+      result.cardResults
+        .filter((item) => !(state.mastery[item.cardId]?.seen > 0))
+        .map((item) => item.cardId)
+    );
+    const chapterBumped =
+      result.mode === 'chronicle' &&
+      result.querentId &&
+      (result.chapter || 1) > (state.chronicle[result.querentId]?.chaptersCompleted || 0);
+    checkKeepsakeUnlocks(
+      { collected: collectedCount, chapters: completedChapters },
+      {
+        collected: collectedCount + newlyMetIds.size,
+        chapters: completedChapters + (chapterBumped ? 1 : 0),
+      }
+    );
     setState((prev) => {
       const nextMastery = { ...prev.mastery };
       for (const item of result.cardResults) {
@@ -722,9 +777,24 @@ export default function App() {
         </span>
       </footer>
 
+      {unlockToast && (
+        <button
+          type="button"
+          className="keepsake-toast fade-in"
+          onClick={() => {
+            setUnlockToast(null);
+            setSettingsOpen(true);
+          }}
+        >
+          <Sparkles size={14} /> {unlockToast} — Tap to view
+        </button>
+      )}
+
       <SettingsDrawer
         open={settingsOpen}
         settings={state.settings}
+        collectedCount={collectedCount}
+        completedChapters={completedChapters}
         onUpdateSettings={updateSettings}
         onReset={handleReset}
         onClose={() => setSettingsOpen(false)}
