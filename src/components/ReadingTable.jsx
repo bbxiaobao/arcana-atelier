@@ -423,7 +423,7 @@ export function ReadingTable({
             <div>
               <div className="eyebrow">
                 {totalSlots === 1
-                  ? activePos.label
+                  ? 'Your Pull'
                   : `Position ${activeSlot + 1} of ${totalSlots} · ${activePos.label}`}
               </div>
               <h3 className="interp-card-title">

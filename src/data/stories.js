@@ -587,8 +587,10 @@ export function buildVisitorReaction(promptData, leadCard, isReversed = false) {
   const bucket = VISITOR_REACTIONS[promptData.name];
   const key = leadCard?.arcana === 'major' ? 'Major' : (leadCard?.element || 'Water');
   const line = bucket?.[key] || bucket?.Water || `${promptData.name} lingers over ${leadCard?.name || 'the card'}, thanking you for holding space.`;
+  const role = promptData.role || '';
+  const objPronoun = role.includes('she/her') ? 'her' : role.includes('he/him') ? 'him' : 'them';
   const twist = isReversed
-    ? ` (Drawing ${leadCard.name} reversed gave them permission to pause before acting.)`
+    ? ` (Drawing ${leadCard.name} reversed gave ${objPronoun} permission to pause first.)`
     : '';
   return `${line}${twist}`;
 }
@@ -606,7 +608,7 @@ export function buildChroniclePostcard(querent, chapterData, counsel, leadCard, 
     chapter: chapterData.chapter,
     chapterTitle: chapterData.title,
     cardName: cardRef,
-    body: `${counsel.outcomeSummary} We kept thinking about ${cardRef} resting on your cloth all week—thank you for sitting with us.`,
+    body: `${counsel.outcomeSummary} ${cardRef} stayed tucked beside this chapter—a quiet note from the table to remember how it turned.`,
     date: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
     opened: false,
   };
