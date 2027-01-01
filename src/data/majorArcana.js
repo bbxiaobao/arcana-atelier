@@ -13,7 +13,7 @@ export const MAJOR_ARCANA = [
     astrology: 'Uranus',
     upright: {
       keywords: ['leap of faith', 'beginner’s mind', 'trust', 'openness'],
-      short: 'Read the gaze before the cliff: this is the courage to step out while the view is still bright and unfinished.',
+      short: 'Eyes on the open sky while the cliff sits one stride away—leap on trust, keeping curiosity sharp.',
       core: 'The Fool sits at zero—unnumbered, unburdened, pure potential before the journey writes its rules. Instead of memorizing "new beginnings," notice how little they packed and how high their chin tilts. Trust leads here, even though the cliff is real.',
       theme: 'growth',
       advice: 'Begin before every contingency feels guaranteed, while keeping one ear tuned to the dog warning at your heels.',
@@ -24,7 +24,7 @@ export const MAJOR_ARCANA = [
       short: 'Ask which way zero tilts: frozen behind the ledge from dread, or sprinting past it without looking down.',
       core: 'Reversed, The Fool’s effortless trust slips out of balance. Either anxious over-preparation keeps the traveler stranded before step one, or impatience skips the simple glance at the cliff edge.',
       theme: 'caution',
-      advice: 'Choose one small, safe test step so fear loosens without asking for blind recklessness.',
+      advice: 'Choose one small, safe test step so fear loosens without asking for unexamined recklessness.',
     },
     imagery: 'A young traveler steps toward a sunlit cliff with a white rose, a small pack on a staff, and a loyal white dog leaping at their heels.',
     prompt: 'What first step feels lighter once you give yourself permission to be a beginner?',
@@ -48,7 +48,7 @@ export const MAJOR_ARCANA = [
     reversalLens: {
       mode: 'Blocked',
       cue: 'Zero stalls or scatters when trust loses contact with ground.',
-      shift: 'Check whether the querent is paralyzed right before starting (too much brake) or leaping carelessly (no brake at all).',
+      shift: 'Check whether the querent is frozen right before starting (too much brake) or leaping carelessly (no brake at all).',
     },
     readingVoice: {
       upright: '“There is a bright, unscripted start right in front of you—you don’t need the whole map yet, only the courage to pack light and stay awake at the edge.”',
@@ -72,7 +72,7 @@ export const MAJOR_ARCANA = [
     astrology: 'Mercury',
     upright: {
       keywords: ['focused will', 'resourcefulness', 'craft', 'alignment'],
-      short: 'Read the altar before the person: every tool needed is already resting on the table—only direction is missing.',
+      short: 'Every tool already sits on the workbench—what turns raw potential into craft is focused aim.',
       core: 'The Magician is the bridge between bright vision and tangible form. One hand draws insight down from sky; the other grounds it into roses and lilies at their feet. When this card appears, the question is never "do I have enough?"—it is "where am I aiming?"',
       theme: 'action',
       advice: 'Stop shopping for extra ingredients and start shaping what is already laid out before you.',
@@ -131,7 +131,7 @@ export const MAJOR_ARCANA = [
     astrology: 'Moon',
     upright: {
       keywords: ['stillness', 'intuition', 'unseen truth', 'patience'],
-      short: 'Read the veil behind her: the real answer is already quiet and intact, waiting for the noise to drop.',
+      short: 'Behind the painted veil, the deeper knowing sits intact—wait for the room’s chatter to settle.',
       core: 'Seated symmetrically between dark and light pillars, The High Priestess refuses to rush a mystery into a premature headline. Notice the scroll is half-tucked beneath her robe—some truths arrive in dreams, patterns, and silence rather than loud speeches.',
       theme: 'wisdom',
       advice: 'Pause the interrogation and listen to the quiet pattern you noticed before asking five other people.',
@@ -190,7 +190,7 @@ export const MAJOR_ARCANA = [
     astrology: 'Venus',
     upright: {
       keywords: ['nurture', 'abundance', 'creative soil', 'embodiment'],
-      short: 'Read the ground beneath her: growth happens here through warmth, time, and sensory care—not force.',
+      short: 'Ripe wheat and lush soil say it all: real growth blooms through warmth, pleasure, and unhurried care.',
       core: 'Where The High Priestess holds the quiet seed in darkness, The Empress is the sunlit garden letting it swell into wheat, rivers, and living beauty. She honors rest, creative fertility, pleasure, and tending something long enough to actually bloom.',
       theme: 'growth',
       advice: 'Give the project, bond, or body richer soil and steadier rhythm instead of pulling up roots to check progress.',
@@ -249,7 +249,7 @@ export const MAJOR_ARCANA = [
     astrology: 'Aries',
     upright: {
       keywords: ['structure', 'boundaries', 'stewardship', 'steadiness'],
-      short: 'Read the stone chair and mountain ridge: firm order holds chaotic terrain steady so real work survives.',
+      short: 'Clear structure carved into granite—dependable boundaries keep wild terrain livable so good work lasts.',
       core: 'Right beside The Empress’s lush meadow rises The Emperor’s stark mountain range. Good structure is not coldness—it is the clear boundary, honest promise, and protective framework that lets wild dreams last beyond Tuesday.',
       theme: 'stability',
       advice: 'Draw one unambiguous boundary or write a clean plan that relieves everyone from guessing.',
@@ -308,7 +308,7 @@ export const MAJOR_ARCANA = [
     astrology: 'Taurus',
     upright: {
       keywords: ['lineage', 'mentorship', 'shared craft', 'ethics'],
-      short: 'Read the crossed keys at their feet: time-tested lineage can unlock doors you didn’t have to carve alone.',
+      short: 'Crossed brass keys at the threshold—living mentorship and shared wisdom unlock doors faster than going solo.',
       core: 'The Hierophant translates personal order into shared teaching—guilds, mentors, rituals, ethical codes, and classic craft. Learn the grammar deeply before you break it; genuine wisdom honors the shoulders you stand on.',
       theme: 'wisdom',
       advice: 'Seek a credible mentor, proven method, or honest fellowship rather than reinventing the whole craft in isolation.',
@@ -367,7 +367,7 @@ export const MAJOR_ARCANA = [
     astrology: 'Gemini',
     upright: {
       keywords: ['alignment', 'chosen devotion', 'values', 'union'],
-      short: 'Read the open gaze between the figures: this card is about choosing what truly aligns with your conscience.',
+      short: 'Two figures looking directly at one another—this moment asks for wholehearted alignment with your own values.',
       core: 'Yes, The Lovers blesses deep romance—yet its deeper RWS pulse is *conscious choice*. Standing between the serpent-twined tree of knowledge and the tree of fire, both figures face each other unarmored. Every true bond, vocation, or creed asks you to choose it wholeheartedly.',
       theme: 'harmony',
       advice: 'Decide according to your unmistakable core values, not merely what keeps today’s waters placid.',
@@ -426,8 +426,8 @@ export const MAJOR_ARCANA = [
     astrology: 'Cancer',
     upright: {
       keywords: ['focused drive', 'self-mastery', 'momentum', 'resolve'],
-      short: 'Read the sphinxes with no reins: victory here comes from calm inner poise steering opposing forces together.',
-      core: 'Notice there are no leather straps anywhere in the driver’s hands! One sphinx sits obsidian-black, the other pale ivory—representing fear vs. hunger, logic vs. feeling, rest vs. speed. The Chariot wins by holding both steady on a single star-lit course.',
+      short: 'No leather reins on either sphinx—momentum obeys inner poise, uniting opposing pulls toward one road.',
+      core: 'Notice there are no leather straps anywhere in the driver’s hands! One sphinx sits carved in obsidian, the other pale alabaster—representing contrasting pulls like logic and feeling, rest and speed. The Chariot wins by holding both steady on a single star-lit course.',
       theme: 'action',
       advice: 'Pick one clear destination and align your rival impulses before pressing for speed.',
       shadow: 'Bulldozing nuance just to prove momentum, or mistaking frantic motion for true direction.',
@@ -485,7 +485,7 @@ export const MAJOR_ARCANA = [
     astrology: 'Leo',
     upright: {
       keywords: ['gentle courage', 'patience', 'tenderness', 'composure'],
-      short: 'Read the hands on the lion: real power here wears linen and flowers, soothing raw fear instead of crushing it.',
+      short: 'Bare hands resting lightly on a lion’s jaw—true power soothes raw fear with tenderness rather than force.',
       core: 'Strength sits right after The Chariot to flip our idea of bravery upside down. You don’t tame the fierce lion with iron bars—you stay warm, steady, and unafraid beside its teeth. Passion, grief, and anger become loyal allies when met with grace.',
       theme: 'harmony',
       advice: 'Meet the sharpest impulse—yours or someone else’s—with calm warmth rather than louder armor.',
@@ -544,7 +544,7 @@ export const MAJOR_ARCANA = [
     astrology: 'Virgo',
     upright: {
       keywords: ['solitude', 'discernment', 'lantern light', 'reflection'],
-      short: 'Read the lantern beam: it lights only the next single step—enough truth to walk wisely without crowding the trail.',
+      short: 'One lantern pools gold across a single stone step—just enough light to move onward without knowing the whole valley.',
       core: 'The Hermit climbs above town noise not from bitterness, but to hear what rings genuinely true without applause or distraction. Notice how modest the star lantern is: insight arrives one clear step at a time, never as a glaring floodlight.',
       theme: 'wisdom',
       advice: 'Protect a quiet stretch of solitude to sort your own true voice from everyone else’s chorus.',
@@ -603,7 +603,7 @@ export const MAJOR_ARCANA = [
     astrology: 'Jupiter',
     upright: {
       keywords: ['turning point', 'cycles', 'timing', 'adaptability'],
-      short: 'Read the still hub at the center: everything on the rim rises and falls—peace lives in staying nimble at the axis.',
+      short: 'The rim spins while the axle stays centered—seasons turn, and agility beats clinging to yesterday’s weather.',
       core: 'Ten closes one mini-cycle and sparks a larger turn beyond pure personal planning. The four winged creatures read open books calmly in the clouds: witness the changing tide, seize the unexpected opening, and remember no season stays bolted in place.',
       theme: 'transformation',
       advice: 'Stay adaptable as timing shifts—meet an unexpected door with open poise instead of gripping yesterday’s plan.',
@@ -721,7 +721,7 @@ export const MAJOR_ARCANA = [
     astrology: 'Neptune',
     upright: {
       keywords: ['surrender', 'inverted view', 'pause', 'letting go'],
-      short: 'Read the golden halo, not the rope: this pause is chosen, calm, and quietly unlocking a brand-new angle.',
+      short: 'Notice the golden halo gleaming behind the rope—a chosen pause unlocks an upside-down angle you couldn’t see before.',
       core: 'Notice how peaceful the face looks! The living tree branch sprouts fresh leaves—this isn’t punishment or deadlock, it is voluntary suspension. When pressing forward yields nothing, flipping your vantage point lets truth drop straight into view.',
       theme: 'release',
       advice: 'Stop pushing for an instant verdict today and study the dilemma upside down.',
@@ -780,7 +780,7 @@ export const MAJOR_ARCANA = [
     astrology: 'Scorpio',
     upright: {
       keywords: ['ending', 'shedding', 'renewal', 'threshold'],
-      short: 'Read the sunrise between the twin towers before the skeleton: Death clears spent ground so living roses rise.',
+      short: 'Dawn rises bright between twin towers—spent seasons fall away as compost so living roses can take root.',
       core: 'Rarely literal, XIII is the merciful close of a form that has finished its true season. Notice the five-petal white mystic rose on the obsidian banner—every ending in tarot clears space for unmistakable dawn already rising on the horizon.',
       theme: 'transformation',
       advice: 'Lay the finished chapter down with respect instead of spending all your warmth trying to preserve it.',
@@ -839,7 +839,7 @@ export const MAJOR_ARCANA = [
     astrology: 'Sagittarius',
     upright: {
       keywords: ['alchemy', 'patience', 'blending', 'calibration'],
-      short: 'Read the diagonal stream between the cups: healing lives in patient mixing, never harsh extremes.',
+      short: 'Water flows impossibly uphill between two chalices—healing lives in patient alchemy rather than sharp extremes.',
       core: 'Right after Death’s vast clearing, Temperance stands one foot in cool water and one on solid earth. Small steady pours blend fire with water, grief with hope, ambition with rest—creating something gentler and stronger than either ingredient alone.',
       theme: 'harmony',
       advice: 'Test modest adjustments and let two contrasting needs mingle calmly until the rhythm steadies.',
@@ -916,7 +916,7 @@ export const MAJOR_ARCANA = [
     visualAnchors: [
       { symbol: 'Chains & collars', lookFor: 'The classic 1909 Smith-Waite secret draws loose collars—ask where more freedom already exists than fear admits.' },
       { symbol: 'Inverted pentagram', lookFor: 'Matter or impulse ruling over spirit—check where short-term ease hijacks long-term values.' },
-      { symbol: 'Downward torch', lookFor: 'Desire and shadow heat: not evil, yet burning blindly without steady light.' },
+      { symbol: 'Downward torch', lookFor: 'Desire and shadow heat: not evil, yet burning unguided without clear light.' },
     ],
     energy: {
       tempo: 'Heavy & magnetic',
@@ -957,7 +957,7 @@ export const MAJOR_ARCANA = [
     astrology: 'Mars',
     upright: {
       keywords: ['sudden truth', 'collapse', 'liberation', 'shock'],
-      short: 'Read the falling crown: lightning strikes only what was built too rigid and too high on shaky stone.',
+      short: 'Lightning knocks off the brittle crown—whatever collapsed was built too stiff on shaky footing.',
       core: 'The Tower looks ferocious because sudden truth rearranges everything fast. Yet look closely: the bolt blows away only a cramped fortress of pretense and false certainty—freeing you to build later upon real ground beneath open sky.',
       theme: 'transformation',
       advice: 'Release the fragile facade instead of risking your safety propping up cracked stone.',
@@ -1016,7 +1016,7 @@ export const MAJOR_ARCANA = [
     astrology: 'Aquarius',
     upright: {
       keywords: ['hope', 'renewal', 'open sky', 'healing'],
-      short: 'Read the quiet pool after the storm: right behind The Tower’s dust, unobstructed starlight finally pours in.',
+      short: 'Starlight spills across open water right after the storm clears—relief and restored faith return warmly.',
       core: 'The Star never rushes recovery. Kneeling completely unarmored beneath one radiant eight-pointed star and seven smaller guides, the figure pours cool water back into *both* living earth and calm pool. Trust returns gently here.',
       theme: 'growth',
       advice: 'Let recovery stay unhurried, welcome quiet beauty, and offer your honest gift unguarded.',
@@ -1075,7 +1075,7 @@ export const MAJOR_ARCANA = [
     astrology: 'Pisces',
     upright: {
       keywords: ['uncertainty', 'intuition', 'dreams', 'shadow'],
-      short: 'Read the dim winding road: shapes stretch huge in moonlight, so walk slowly without turning fog into fact.',
+      short: 'Moonlight stretches ordinary shadows long across the path—walk slowly without mistaking fog for prophecy.',
       core: 'The Moon illuminates subconscious memory, wild instincts (wolf), tame habits (dog), and ancient stirrings rising from the dark pool (crayfish). It rarely answers questions with crisp yes/no—instead it asks you to honor uncertainty until morning arrives.',
       theme: 'wisdom',
       advice: 'Hold final verdicts until daylight; pay attention to dreams, patterns, and quiet bodily unease.',
@@ -1092,7 +1092,7 @@ export const MAJOR_ARCANA = [
     prompt: 'Which fear stretches ten times taller in dim uncertainty than it would at noon?',
     visualAnchors: [
       { symbol: 'Wolf & dog', lookFor: 'Wild untamed instinct beside familiar domestic comfort—both howl at the same uncertainty.' },
-      { symbol: 'Rising crayfish', lookFor: 'Something primitive surfacing slowly from deep emotional memory.' },
+      { symbol: 'Rising crayfish', lookFor: 'Something ancient and wordless surfacing slowly from deep emotional memory.' },
       { symbol: 'Twin distant towers', lookFor: 'The same threshold seen in Death—here crossed in dim dreamlight.' },
     ],
     energy: {
@@ -1134,7 +1134,7 @@ export const MAJOR_ARCANA = [
     astrology: 'Sun',
     upright: {
       keywords: ['radiance', 'joy', 'plain truth', 'vitality'],
-      short: 'Read the open smiling sky: zero shadows hide here—clarity, vigor, and uncomplicated warmth take the whole frame.',
+      short: 'Bright noon fills every corner—vitality, uncomplicated warmth, and unmistakable clarity take center stage.',
       core: 'After The Moon’s winding mist comes the brightest noon in the deck. Sunflowers lift toward full light, the child rides freely with no heavy armor, and truth shines unmistakably plain. Let joy feel simple instead of waiting for a catch.',
       theme: 'harmony',
       advice: 'Step openly into daylight and savor real warmth without bracing for clouds.',
@@ -1193,7 +1193,7 @@ export const MAJOR_ARCANA = [
     astrology: 'Pluto',
     upright: {
       keywords: ['calling', 'awakening', 'reckoning', 'rebirth'],
-      short: 'Read the open arms rising toward the brass note: an undeniable summons asks you to step out of an old box.',
+      short: 'Open arms rise to meet the brass note—an undeniable awakening calls you out of an old cramped shell.',
       core: 'Forget harsh courtroom robes! Judgement in RWS is *awakening*—the clear call you cannot un-hear once your eyes are open. Forgiving the past lets you step squarely into a truer chapter of your life and work.',
       theme: 'transformation',
       advice: 'Answer the quiet summons that keeps echoing back—and stop prosecuting yesterday’s stumbles.',
@@ -1252,7 +1252,7 @@ export const MAJOR_ARCANA = [
     astrology: 'Saturn',
     upright: {
       keywords: ['completion', 'integration', 'wholeness', 'mastery'],
-      short: 'Read the full oval wreath: every lesson from zero to twenty-one now weaves together inside one home.',
+      short: 'The laurel wreath closes in celebration—every chapter from zero to twenty-one clicks together inside one whole.',
       core: 'The Fool steps inside The World—holding twin wands (remember The Magician’s single wand?), dancing inside the blooming laurel wreath bound with infinity ribbons. Pause to honor the distance traveled before a brand-new cycle quietly beckons.',
       theme: 'stability',
       advice: 'Celebrate the earned milestone properly—close the loop cleanly before launching the next race.',

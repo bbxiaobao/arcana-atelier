@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { CardArtwork } from './CardArtwork.jsx';
 import cardBackImg from '../assets/card-back.jpg';
 
@@ -15,11 +16,40 @@ export function TarotCard({
   decorative = false,
   onClick,
 }) {
+  const cardRef = useRef(null);
   const showFrontContent = Boolean(card && (flipped || eager));
+
+  const handlePointerMove = (e) => {
+    if (decorative || e.pointerType === 'touch') return;
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    const rx = ((0.5 - py) * 11).toFixed(2);
+    const ry = ((px - 0.5) * 13).toFixed(2);
+    el.style.setProperty('--tilt-x', `${rx}deg`);
+    el.style.setProperty('--tilt-y', `${ry}deg`);
+    el.style.setProperty('--glare-x', `${(px * 100).toFixed(1)}%`);
+    el.style.setProperty('--glare-y', `${(py * 100).toFixed(1)}%`);
+    el.style.setProperty('--glare-o', '1');
+  };
+
+  const handlePointerLeave = () => {
+    const el = cardRef.current;
+    if (!el) return;
+    el.style.setProperty('--tilt-x', '0deg');
+    el.style.setProperty('--tilt-y', '0deg');
+    el.style.setProperty('--glare-o', '0');
+  };
+
   const interactiveProps = decorative
     ? {}
     : {
         onClick,
+        onPointerMove: handlePointerMove,
+        onPointerLeave: handlePointerLeave,
         role: 'button',
         tabIndex: 0,
         'aria-label':
@@ -37,6 +67,7 @@ export function TarotCard({
   return (
     <div className="tarot-card-slot">
       <div
+        ref={cardRef}
         className={`tarot-card-3d size-${size} ${flipped ? 'flipped' : ''} ${selected ? 'selected' : ''}`}
         {...interactiveProps}
       >
@@ -44,6 +75,7 @@ export function TarotCard({
           {/* Face-down Back (Generated vintage engraving) */}
           <div className="tarot-card-face tarot-card-back">
             <img src={cardBackImg} alt="Engraved tarot card back" />
+            <div className="card-foil-shimmer" aria-hidden="true" />
             {showRevealHint && !flipped && (
               <div className="tarot-card-back-overlay">
                 <span className="tap-to-reveal-pill">{revealHintText}</span>
@@ -71,6 +103,7 @@ export function TarotCard({
                   </div>
                   {isReversed && <span className="plate-reversed-stamp">Reversed</span>}
                 </div>
+                <div className="card-foil-shimmer" aria-hidden="true" />
               </div>
             )}
           </div>

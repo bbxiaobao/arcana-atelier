@@ -29,6 +29,8 @@ export const DEFAULT_STATE = {
   studyNotes: {},
   // { dateKey: string, cardId: string, isReversed: boolean, pulled: boolean } | null
   dailyDraw: null,
+  // wax-sealed postcards sent by Chronicle querents (max 12)
+  postcards: [],
 };
 
 export function loadState() {
@@ -47,6 +49,7 @@ export function loadState() {
       completedLessons: Array.isArray(parsed.completedLessons) ? parsed.completedLessons : [],
       studyNotes: parsed.studyNotes || {},
       dailyDraw: parsed.dailyDraw || null,
+      postcards: Array.isArray(parsed.postcards) ? parsed.postcards.slice(0, 12) : [],
     };
   } catch {
     return DEFAULT_STATE;

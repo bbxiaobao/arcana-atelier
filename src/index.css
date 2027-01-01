@@ -2813,3 +2813,175 @@ img {
     scroll-behavior: auto !important;
   }
 }
+
+/* =====================================================================
+   PHASE 2 — 3D TILT, GOLD-FOIL SHIMMER, POSTCARDS, BOND & RIFFLE
+   ===================================================================== */
+
+.tarot-card-3d {
+  transform: perspective(1000px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(var(--press-s, 1));
+  transition: transform 0.22s var(--ease-out);
+  will-change: transform;
+}
+
+.tarot-card-3d:active {
+  --press-s: 0.97;
+}
+
+.card-foil-shimmer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: var(--glare-o, 0);
+  background:
+    radial-gradient(
+      circle at var(--glare-x, 50%) var(--glare-y, 35%),
+      rgba(250, 224, 152, 0.42),
+      rgba(202, 158, 72, 0.14) 34%,
+      transparent 68%
+    );
+  mix-blend-mode: soft-light;
+  transition: opacity 0.28s var(--ease-out);
+  z-index: 5;
+}
+
+/* Gentle riffle ripple when shuffling deck */
+@keyframes fanRiffle {
+  0% { opacity: 0.65; transform: translateY(8px); }
+  55% { opacity: 1; transform: translateY(-4px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.deck-fan-stage.fan-riffle {
+  animation: fanRiffle 0.42s var(--ease-out);
+}
+
+/* Visitor reaction & story outcome cards */
+.visitor-reaction-card {
+  padding: 1rem 1.2rem;
+  border-left: 3px solid var(--gold);
+  background: rgba(157, 118, 43, 0.09);
+  border-radius: 0 8px 8px 0;
+  margin-bottom: 1.2rem;
+}
+
+.postcard-tease {
+  margin-top: 0.45rem;
+  font-family: var(--font-italic);
+  font-size: 0.9rem;
+  color: var(--wax);
+}
+
+/* Wax-sealed Parlor Postcard banner on Home */
+.postcard-banner {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.15rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--rule-gold);
+  background: linear-gradient(135deg, rgba(252, 247, 236, 0.95), rgba(238, 225, 198, 0.88));
+  box-shadow: var(--shadow-sm);
+}
+
+.postcard-banner.sealed {
+  border-color: rgba(127, 47, 41, 0.45);
+}
+
+.postcard-avatar {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1.5px solid var(--gold);
+  flex-shrink: 0;
+}
+
+.postcard-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.postcard-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.postcard-note {
+  margin: 0.25rem 0 0;
+  font-size: 0.98rem;
+  line-height: 1.45;
+  color: var(--ink-primary);
+}
+
+.postcard-card-tag {
+  display: inline-block;
+  margin-top: 0.35rem;
+  font-family: var(--font-display);
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.wax-seal-btn {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 2px solid rgba(250, 224, 175, 0.55);
+  background: radial-gradient(circle at 35% 32%, #b14a42, var(--wax) 68%, #5b1d19);
+  color: var(--parchment-light);
+  font-family: var(--font-display);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.15;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 5px 14px rgba(91, 29, 25, 0.36), inset 0 1px 2px rgba(255, 232, 210, 0.35);
+  transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+}
+
+.wax-seal-btn:hover {
+  transform: scale(1.06);
+  box-shadow: 0 8px 18px rgba(91, 29, 25, 0.44);
+}
+
+.wax-seal-btn:active {
+  transform: scale(0.95);
+}
+
+/* Querent Bond badge */
+.querent-bond-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(127, 47, 41, 0.1);
+  color: var(--wax);
+  font-family: var(--font-display);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 520px) {
+  .postcard-banner {
+    gap: 0.75rem;
+    padding: 0.85rem;
+  }
+  .postcard-avatar {
+    width: 48px;
+    height: 48px;
+  }
+  .wax-seal-btn {
+    width: 56px;
+    height: 56px;
+    font-size: 0.52rem;
+  }
+}

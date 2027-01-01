@@ -1,5 +1,6 @@
 // Complete 56 Minor Arcana cards rewritten as a masterclass intuitive reading deck.
 // Teaches the foundational formula: Element (Suit) + Stage (Number/Rank) = Meaning (no rote memorization!).
+import { MINOR_VOICES } from './minorVoices.js';
 
 const SUIT_META = {
   wands: {
@@ -94,11 +95,14 @@ function makeCard(suit, number, [keywords, short, core, theme, advice, shadow, r
   const numLens = NUMBER_LENS[number];
   const mode = modeOverride || REVERSAL_MODES[theme] || 'Blocked';
 
-  const voiceUp = `“Notice ${meta.element} meeting ${rank.toLowerCase()} energy here: ${short.charAt(0).toLowerCase() + short.slice(1)} ${advice}”`;
-  const voiceRev = `“Flipped upside down, that ${meta.element} current turns ${mode.toLowerCase()}: ${revShort.charAt(0).toLowerCase() + revShort.slice(1)}”`;
+  const id = `${suit}-${String(number).padStart(2, '0')}`;
+  const bespoke = MINOR_VOICES[id];
+  const voiceUp = bespoke?.up || `“${short} ${advice}”`;
+  const voiceRev = bespoke?.rev || `“${revShort}”`;
+  const reversalCue = bespoke?.cue || `Shifted energy in the ${rank} of ${meta.label}.`;
 
   return {
-    id: `${suit}-${String(number).padStart(2, '0')}`,
+    id,
     name: `${rank} of ${meta.label}`,
     arcana: 'minor',
     suit,
@@ -141,7 +145,7 @@ function makeCard(suit, number, [keywords, short, core, theme, advice, shadow, r
     },
     reversalLens: {
       mode,
-      cue: `Reversed, ${meta.element} in the ${rank} stage reads as ${mode.toLowerCase()}.`,
+      cue: reversalCue,
       shift: revCore,
     },
     readingVoice: {
@@ -258,7 +262,7 @@ const WANDS_SPECS = {
     ['standing ground', 'perseverance', 'conviction', 'defense'],
     'Holding the high ground, you defend what you earned against rising pressure.',
     'Seven tests Fire: critics, rivals, or self-doubt rise from below—yet your conviction holds clear leverage.',
-    'stability', 'Hold your core principle steady without swinging blindly at every voice.', 'Exhausting defensiveness that treats every question like a siege.',
+    'stability', 'Hold your core principle steady without swinging wildly at every voice.', 'Exhausting defensiveness that treats every question like a siege.',
     ['overwhelmed', 'yielding ground', 'fatigue', 'scattered defense'],
     'Constant defense wears down spirit; choose which hill truly warrants the fight.',
     'Reversed, stamina dips—tempting either surrender or futile battling on too many fronts.',
@@ -291,7 +295,7 @@ const WANDS_SPECS = {
     'Weary yet unbroken, you stand the final watch with hard-won grit.',
     'Nine brings Fire to the threshold of Ten: scars teach caution, and endurance carries you right past the final bend.',
     'stability', 'Pace your reserves for the closing stretch and trust the wisdom already paid for.', 'Treating friendly footsteps like fresh raiders.',
-    ['exhaustion', 'drop guard', 'paranoia', 'burnout'],
+    ['exhaustion', 'drop guard', 'hyper-vigilance', 'burnout'],
     'Old scars keep armor bolted shut long after the skirmish passed.',
     'Reversed, weariness drains resolve—or hyper-vigilance refuses needed relief.',
     'Set down the staff long enough to rest, eat, and welcome support.',
@@ -430,7 +434,7 @@ const CUPS_SPECS = {
     'Whose genuine company restores your spirit most effortlessly?',
     ['Three lifted cups', 'Joy multiplies when witnessed together—ask who belongs at your table.'],
     ['Lush harvest ground', 'Abundance tasted collectively, not hoarded solo.'],
-    'Internalized', 'wands-04', 'Four of Wands', 'Four of Wands honors *home and milestones*; Three of Cups honors *belonging, friendship, and creative sisterhood*.',
+    'Internalized', 'wands-04', 'Four of Wands', 'Four of Wands honors *home and milestones*; Three of Cups honors *belonging, friendship, and creative kinship*.',
     'Reversed Three of Cups often signals *social burnout*—craving quiet intimacy over crowded calendars.',
   ],
   4: [
@@ -632,7 +636,7 @@ const SWORDS_SPECS = {
     ['stalemate', 'truce', 'blindfold', 'weighing choices'],
     'Head and heart hold crossed blades in fragile stillness; the blindfold awaits removal.',
     'Two meets Air: deliberate pause between two tough facts so emotion cools before choosing.',
-    'clarity', 'Grant brief quiet, then remove the blindfold and face both sides cleanly.', 'Prolonging a truce by pretending you cannot see.',
+    'clarity', 'Grant brief quiet, then remove the blindfold and face both sides cleanly.', 'Keeping both truths on pause so your nervous system can catch its breath.',
     ['decision forced', 'overload', 'tension breaks', 'imperfect choice'],
     'The fragile pause breaks open; weigh clearly before stepping onto uneven stone.',
     'Reversed, information spills out or stalemate grows unsustainable—time to decide.',
@@ -640,9 +644,9 @@ const SWORDS_SPECS = {
     'Twin crossed blades framing a quiet crescent moon and dried lavender.',
     'What plain fact are you keeping slightly out of sight to prolong the truce?',
     ['Crossed blades over heart', 'Protection from feeling *too much* before thinking settles.'],
-    ['Blindfold', 'Pause is wise for a day; refusal to look becomes a trap over a month.'],
+    ['Blindfold', 'Pause is wise for a day; holding that pause indefinitely eventually wears down your own footing.'],
     'Releasing', 'cups-07', 'Seven of Cups', 'Seven of Cups floats amid *seven tempting illusions*; Two of Swords sits before *two stark, uncomfortable choices*.',
-    'Notice Two of Swords doesn’t lack data—usually the querent *already knows*, they just dread the cost.',
+    'Notice Two of Swords doesn’t lack data—usually the querent *already knows*, choosing between two hard truths takes real energy.',
   ],
   3: [
     ['heartbreak', 'sorrow', 'painful truth', 'release'],
@@ -656,7 +660,7 @@ const SWORDS_SPECS = {
     'A dusty-rose heart pierced by three steel blades through falling silver rain.',
     'What hurt deserves plain acknowledgment instead of brave dismissal?',
     ['No figure, pure emblem', 'Pure heartbreak felt cleanly—ask where honesty hurts right now.'],
-    ['Storm clouds clearing later', 'Air clears infection: rain passes faster once felt.'],
+    ['Storm clouds clearing later', 'Air clears the wound: rain passes faster once felt.'],
     'Releasing', 'cups-05', 'Five of Cups', 'Five of Cups lingers in *grief and regret over spilled blessings*; Three of Swords is the *sharp cut of painful truth*.',
     'Remember every card heals—painful clarity hurts less in the long run than quiet self-deception.',
   ],
@@ -728,7 +732,7 @@ const SWORDS_SPECS = {
     ['mental cage', 'self-limiting', 'anxiety', 'indecision'],
     'Eight blades fence the mind tighter than reality binds the feet.',
     'Eight boxes Air inside habit: anxious rules, fear-built stories, and forgetting the exit gap lies open.',
-    'caution', 'Question the bleakest assumption holding you still and test one small exit.', 'Feeling powerless while turning down every offered lantern.',
+    'caution', 'Question the bleakest assumption holding you still and test one small exit.', 'Feeling boxed in while outside constraints and fear-worn habits tangle together.',
     ['unbinding', 'agency', 'clarity', 'freedom'],
     'The blindfold loosens; small steady steps walk right past the old fence.',
     'Reversed, fear stories lose authority as real room opens visibly ahead.',
@@ -736,7 +740,7 @@ const SWORDS_SPECS = {
     'Eight spaced upright blades surrounding a loose-ribboned twilight center.',
     'Which rule keeping you boxed in lives more strongly in thought than in fact?',
     ['Wide gaps between blades', 'Notice the fence is *incomplete*—panic just exaggerates its height.'],
-    ['Loose bindings', 'Power wasn’t stolen; it’s waiting for one honest move.'],
+    ['Loose bindings', 'Sort out what comes from outside harm and what comes from panic—then claim the smallest safe step available.'],
     'Releasing', 'major-12', 'The Hanged Man', 'The Hanged Man chooses calm suspension with serene closed eyes; Eight of Swords feels stuck inside anxious stories.',
     'Always read Eight of Swords with deep tenderness—the mind’s cage *feels* real until kindness checks the lock.',
   ],
@@ -946,7 +950,7 @@ const PENTACLES_SPECS = {
     'Stop digging harder in dry soil; move effort where life responds.',
     'Seven golden coins ripening quietly along lush vine tendrils and acorns.',
     'Which long investment asks for patient tending—and which calls for pruning?',
-    ['Leaning patiently on hoe', 'Active pause! Neither quitting in haste nor grinding blindly.'],
+    ['Leaning patiently on hoe', 'Active pause! Neither quitting in haste nor grinding on autopilot.'],
     ['Ripening coins on bush', 'Roots work quietly below ground long before harvest shows.'],
     'Internalized', 'pentacles-08', 'Eight of Pentacles', 'Eight of Pentacles *keeps hammering steadily*; Seven of Pentacles *steps back to evaluate* whether the work pays off.',
     'Remind impatient readers: **Earth takes seasons**—slow fruit doesn’t mean failed seeds.',

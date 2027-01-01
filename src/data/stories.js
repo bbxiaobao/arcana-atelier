@@ -103,7 +103,7 @@ export const QUERENTS = [
         title: 'Midnight on the Solstice',
         spreadId: 'cross',
         domain: 'legacy',
-        intro: 'The restored harbor clock stands ready to chime before the winter festival. Yet the night before unveiling, Camila received a letter from a prestigious watchmaking house in the capital offering her a salaried chair—and Rina is willing to move wherever Camila chooses.',
+        intro: 'The restored harbor clock stands ready to chime before the winter festival. Yet the night before unveiling, Camila received a letter from a prestigious watchmaking house in the capital offering her a salaried chair—and Rina wants a say too—she’s eyeing the northern observatory library if they go, yet loves their sunlit lane just as fiercely.',
         question: 'Do we stay to hear our clock strike over this harbor, or leap toward the larger stage?',
         counselOptions: [
           {
@@ -188,7 +188,7 @@ export const QUERENTS = [
         title: 'The Divided Crew',
         spreadId: 'ppf',
         domain: 'leadership',
-        intro: 'Halfway into the supply run, fog stalls the brig near jagged shoals. Marcus’s young navigator wants to ride the midnight tide through the narrow channel; the older hands urge dropping anchor till noon.',
+        intro: 'Halfway into the supply run, fog stalls the brig near jagged shoals. Marcus’s young navigator wants to ride the midnight tide through the narrow channel; the older hands—two of whom sailed beside Kwame and still bring Marcus Sunday coffee—urge dropping anchor till noon.',
         question: 'Whose counsel do I honor when speed and safety pull hard against each other?',
         counselOptions: [
           {
@@ -241,7 +241,7 @@ export const QUERENTS = [
             id: 'steady',
             label: 'Counsel Consistency Over Grand Promises',
             trait: 'grounding',
-            tone: 'True',
+            tone: 'Steadfast',
             text: 'Promise only one afternoon each month that you know no storm can steal. Reliability repairs bridges faster than poetry.',
             trustDelta: 2,
             outcomeSummary: 'Marcus shifted to coastal pilot work so his Sundays stayed faithfully moored at home.',
@@ -264,7 +264,7 @@ export const QUERENTS = [
     name: 'Mira Sen',
     role: 'Apothecary of Meadow Row · she/her',
     portrait: portraitMira,
-    temperament: 'Warm, perceptive, stretched thin from caring for half the parish while guarding her own heart.',
+    temperament: 'Warm, perceptive, stretched thin from caring for all of Meadow Row while guarding her own heart.',
     motif: 'Lavender & Vial',
     accent: '#59633d',
     chapters: [
@@ -299,7 +299,7 @@ export const QUERENTS = [
             label: 'Counsel Honest Ledger Truth',
             trait: 'candor',
             tone: 'Plain',
-            text: 'Your pride hides behind generosity. Tell the parish plainly what the shop costs to keep lit—real community wants to share weight.',
+            text: 'Your pride hides behind generosity. Tell Meadow Row plainly what the shop costs to keep lit—real community wants to share weight.',
             trustDelta: 1,
             outcomeSummary: 'Mira spoke candidly at the market square; three families immediately pooled winter grain for her pantry.',
           },
@@ -460,7 +460,7 @@ export const QUERENTS = [
             tone: 'Reflective',
             text: 'Look for the surviving family and queer historians who care about this memory, not merely the founder’s stain. Restoration outlasts scandal.',
             trustDelta: 1,
-            outcomeSummary: 'Jae-Min invited local descendants and queer archivists to unveil the corrected charter together.',
+            outcomeSummary: 'Jae-Min invited local descendants and their own queer reading circle to unveil the corrected charter together over midnight tea.',
           },
         ],
       },
@@ -522,3 +522,92 @@ export const TRAIT_META = {
   grounding: { label: 'Grounding', desc: 'Practical stewardship, structure, and steady pacing.' },
   intuition: { label: 'Intuition', desc: 'Subtle perception listening beneath surface noise.' },
 };
+
+const VISITOR_REACTIONS = {
+  'Beatrice Okonkwo': {
+    Fire: 'Beatrice taps her bow softly against her palm. “You’re right—if I shrink from the tour, I’ll start resenting the bench. I’m going to ask my girlfriend to talk through a summer together on the road.”',
+    Water: 'Beatrice blinks back a warm smile. “Maybe I don’t need a grand answer tonight—just dinner with her where we both say what we’re actually scared of.”',
+    Air: 'Beatrice nods once, shoulders dropping. “Clear terms first. If the orchestra won’t bend on travel breaks, then it’s not worth losing what we built.”',
+    Earth: 'Beatrice sets her violin case gently upright. “Six weeks of touring and a sublet keeps both worlds standing. Practical beats dramatic.”',
+    Major: 'Beatrice exhales slowly. “This feels bigger than one gig, doesn’t it? I’m going to treat the conversation like a real new chapter.”',
+  },
+  'Kenji Watanabe': {
+    Fire: 'Kenji laughs softly, surprised by himself. “First ferry down to the harbor cafe on Saturday—I’ll sit by the window instead of the back corner.”',
+    Water: 'Kenji warms both hands around an imagined mug. “Solitude saved me once. I think I’m ready to let one person climb the lantern steps with me.”',
+    Air: 'Kenji smiles wryly. “Fair catch—calling loneliness ‘peace’ doesn’t fool the cards. I’ll stop rehearsing excuses and write back.”',
+    Earth: 'Kenji nods steadily. “One Sunday afternoon a month off the rock. Small hinges open big doors.”',
+    Major: 'Kenji looks quiet and bright. “Maybe keeping the light wasn’t meant to be a solo watch forever.”',
+  },
+  'Nadia Okafor': {
+    Fire: 'Nadia grins, ink still speckling their thumb. “Say less—I’m pulling the proof tonight and putting the boldest print right in the front window.”',
+    Water: 'Nadia softens. “These woodcuts are love letters to the people who held me up. Hiding them would feel like locking the door on family.”',
+    Air: 'Nadia taps the table. “If folks only loved the safe prints, they loved half the artist. Time to show the whole line.”',
+    Earth: 'Nadia nods thoughtfully. “A small intimate salon showing first—let our own community stand beside it before the critics arrive.”',
+    Major: 'Nadia exhales, electric and grounded. “Feels like the exact turning point I was waiting for permission to claim.”',
+  },
+  'Diego Morales': {
+    Fire: 'Diego straightens immediately. “I’ll walk straight to the chief surveyor tomorrow morning and put my own signature on the honest timeline.”',
+    Water: 'Diego rubs his jaw, relieved. “I’d hate carrying that worry every time a train crossed the span. Peace of mind beats keeping a client happy.”',
+    Air: 'Diego gives a sharp nod. “Write it down, date it, hand it in plain daylight. Shortcuts rot faster than timber.”',
+    Earth: 'Diego smiles grimly. “A bridge is measured in decades, not one quarter’s invoice. I’ll hold the line.”',
+    Major: 'Diego lets out a long breath. “Right—these moments tell you what kind of craftsperson you actually are.”',
+  },
+  'Priya Subramanian': {
+    Fire: 'Priya’s eyes light up. “No more waiting for the perfect rainy Tuesday. I’m bringing a fresh sketch next door before I lose my nerve.”',
+    Water: 'Priya presses a hand to her chest, smiling shyly. “Okay—I’ll leave a note tucked inside the book I borrow and let her know how glad I am she’s there.”',
+    Air: 'Priya laughs softly. “Two adults tiptoeing past each other for six months is ridiculous. I’ll ask her to tea—plain and sweet.”',
+    Earth: 'Priya nods warmly. “Start simple: offer to help re-pot the ferns by her register, stay an extra hour, see where the evening wanders.”',
+    Major: 'Priya glows. “Oh, my heart just flipped. I think I already knew—I just wanted a brave nod.”',
+  },
+  'Amina Hassan': {
+    Fire: 'Amina grins fiercely. “I love my brother, not his gamblers’ optimism. My partner and I are keeping our yard’s future in our own hands.”',
+    Water: 'Amina softens slightly. “I can offer him a hot meal and honest listening without risking our roof. Care doesn’t have to mean co-signing.”',
+    Air: 'Amina snaps her notebook shut. “Numbers first, sentiment second. If the ledger won’t swim, I’m not tying our anchor to it.”',
+    Earth: 'Amina nods firmly. “My partner’s caution matches the tide tables. We’ll hold our timber and protect what we’ve built.”',
+    Major: 'Amina exhales, steadier. “This boundary changes how my whole family relates—and it’s long overdue.”',
+  },
+  'Sora Takahashi': {
+    Fire: 'Sora beams. “Bigger kettle, brighter doorway! Time to tour the corner shop we kept sneaking glances at.”',
+    Water: 'Sora leans back, smiling. “We built something tender in the cramped room—we get to carry that warmth straight into a bigger sky.”',
+    Air: 'Sora nods crisply. “Playing small stopped feeling safe months ago. Let’s price the leap honestly instead of pretending it’s invisible.”',
+    Earth: 'Sora smiles warmly. “Keep the loyal Saturday blends steady while renovating the new room slowly. No burning out for a shiny awning.”',
+    Major: 'Sora’s eyes widen slightly. “Right—outgrowing an old shelf isn’t betrayal. It’s just spring.”',
+  },
+  'Dev Patel': {
+    Fire: 'Dev laughs nervously, grinning anyway. “My husband will grumble for an hour—then hug me when the whole fleet clears the reef safe.”',
+    Water: 'Dev exhales, shoulders easing. “I owe the sailors and my husband better than silence. I’ll tell him tonight over dinner before posting the notice.”',
+    Air: 'Dev nods cleanly. “Maps exist to tell the truth, even when the truth ruins a schedule. I’m pulling the copperplate.”',
+    Earth: 'Dev traces an imaginary line. “One week delayed beats one ship lost. I’ll chart the corrected shoal tonight.”',
+    Major: 'Dev breathes easier. “Funny how relief shows up the second you stop hiding what you found.”',
+  },
+};
+
+export function buildVisitorReaction(promptData, leadCard, isReversed = false) {
+  if (!promptData) return null;
+  const bucket = VISITOR_REACTIONS[promptData.name];
+  const key = leadCard?.arcana === 'major' ? 'Major' : (leadCard?.element || 'Water');
+  const line = bucket?.[key] || bucket?.Water || `${promptData.name} lingers over ${leadCard?.name || 'the card'}, thanking you for holding space.`;
+  const twist = isReversed
+    ? ` (Drawing ${leadCard.name} reversed gave them permission to pause before acting.)`
+    : '';
+  return `${line}${twist}`;
+}
+
+export function buildChroniclePostcard(querent, chapterData, counsel, leadCard, isReversed = false) {
+  if (!querent || !chapterData || !counsel) return null;
+  const cardRef = leadCard
+    ? `${leadCard.name}${isReversed ? ' (reversed)' : ''}`
+    : 'the card you pulled';
+  return {
+    id: `pc-${querent.id}-${chapterData.chapter}-${Date.now()}`,
+    from: querent.name,
+    role: querent.role,
+    portrait: querent.portrait,
+    chapter: chapterData.chapter,
+    chapterTitle: chapterData.title,
+    cardName: cardRef,
+    body: `${counsel.outcomeSummary} We kept thinking about ${cardRef} resting on your cloth all week—thank you for sitting with us.`,
+    date: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+    opened: false,
+  };
+}

@@ -5,6 +5,7 @@ import {
   Compass,
   Feather,
   GraduationCap,
+  Mail,
   RotateCcw,
   ScrollText,
   SlidersHorizontal,
@@ -14,10 +15,10 @@ import {
 } from 'lucide-react';
 import { FULL_DECK, getCardById, getCardOrientationData } from './data/deck.js';
 import { SPREAD_LIST } from './data/spreads.js';
-import { QUERENTS, SALON_PROMPTS } from './data/stories.js';
+import { QUERENTS, SALON_PROMPTS, buildChroniclePostcard } from './data/stories.js';
 import { ACADEMY_LESSONS } from './data/foundations.js';
 import { drawCards, getMasterRank } from './utils/readingEngine.js';
-import { playChime, playPaperRustle } from './utils/sound.js';
+import { playFlip, playPaperRustle, playSealStamp } from './utils/sound.js';
 import {
   computeMasteryLevel,
   loadState,
@@ -96,11 +97,10 @@ export default function App() {
     });
     const chosen = drawn || pendingDaily;
     setPendingDaily(chosen);
-    if (chosen.card.arcana === 'major') {
-      playChime(state.settings.sound, 'major');
-    } else {
-      playPaperRustle(state.settings.sound);
-    }
+    playFlip(state.settings.sound, {
+      isMajor: chosen.card.arcana === 'major',
+      isReversed: chosen.isReversed,
+    });
     setState((prev) => {
       const current = prev.mastery[chosen.card.id] || { seen: 0, correct: 0 };
       const entry = {
@@ -149,14 +149,14 @@ export default function App() {
     }));
   };
 
-  const handleStartChronicleChapter = (querent, chapterData) => {
+  const handleStartChronicleChapter = (querent, chapterData, overrideSpreadId = null) => {
     setActiveSession({
       mode: 'chronicle',
-      spreadId: chapterData.spreadId,
+      spreadId: overrideSpreadId || chapterData.spreadId,
       querent,
       chapterData,
       promptData: null,
-      seed: `chron-${querent.id}-${chapterData.chapter}-${Date.now()}`,
+      seed: `chron-${querent.id}-${chapterData.chapter}-${overrideSpreadId || 'full'}-${Date.now()}`,
     });
     setView('reading');
   };
@@ -174,6 +174,16 @@ export default function App() {
     setView('reading');
   };
 
+  const handleOpenPostcard = (postcardId) => {
+    playSealStamp(state.settings.sound);
+    setState((prev) => ({
+      ...prev,
+      postcards: prev.postcards.map((pc) =>
+        pc.id === postcardId ? { ...pc, opened: true } : pc
+      ),
+    }));
+  };
+
   const handleReadingComplete = (result) => {
     setState((prev) => {
       const nextMastery = { ...prev.mastery };
@@ -187,6 +197,7 @@ export default function App() {
 
       const nextTraits = { ...prev.traits };
       const nextChronicle = { ...prev.chronicle };
+      let nextPostcards = prev.postcards || [];
       if (result.mode === 'chronicle' && result.querentId) {
         const existing = nextChronicle[result.querentId] || {
           trust: 0,
@@ -209,6 +220,14 @@ export default function App() {
         };
         if (result.counsel?.trait) {
           nextTraits[result.counsel.trait] = (nextTraits[result.counsel.trait] || 0) + 1;
+        }
+        const querentObj = QUERENTS.find((q) => q.id === result.querentId);
+        const chapterObj = querentObj?.chapters.find((ch) => ch.chapter === result.chapter);
+        const leadCard = result.leadCardId ? getCardById(result.leadCardId) : null;
+        const card = buildChroniclePostcard(querentObj, chapterObj, result.counsel, leadCard, result.leadCardReversed);
+        if (card) {
+          const { portrait: _omit, ...storable } = card;
+          nextPostcards = [{ ...storable, querentId: result.querentId }, ...nextPostcards].slice(0, 12);
         }
       }
 
@@ -237,6 +256,7 @@ export default function App() {
         traits: nextTraits,
         mastery: nextMastery,
         chronicle: nextChronicle,
+        postcards: nextPostcards,
         journal: [entry, ...prev.journal].slice(0, 20),
       };
     });
@@ -443,6 +463,47 @@ export default function App() {
 
             <OrnamentDivider />
 
+            {/* Wax-Sealed Parlor Postcard */}
+            {state.postcards?.length > 0 && (() => {
+              const latest = state.postcards[0];
+              const sender = QUERENTS.find((q) => q.id === latest.querentId);
+              return (
+                <section className={`postcard-banner ${latest.opened ? 'opened' : 'sealed'} fade-in`} style={{ marginBottom: '1.35rem' }}>
+                  {sender?.portrait && (
+                    <div className="postcard-avatar">
+                      <img src={sender.portrait} alt={latest.from} />
+                    </div>
+                  )}
+                  <div className="postcard-body">
+                    <div className="eyebrow" style={{ fontSize: '0.6rem' }}>
+                      <Mail size={11} style={{ verticalAlign: '-1px', marginRight: '0.3rem' }} />
+                      Postcard from {latest.from} · {latest.date}
+                    </div>
+                    {latest.opened ? (
+                      <>
+                        <p className="postcard-note">{latest.body}</p>
+                        <span className="postcard-card-tag">Kept beside {latest.cardName}</span>
+                      </>
+                    ) : (
+                      <p className="postcard-note" style={{ fontStyle: 'italic' }}>
+                        A wax-sealed note about your counsel in Ch. {latest.chapter}: {latest.chapterTitle} waits on the parlor cloth.
+                      </p>
+                    )}
+                  </div>
+                  {!latest.opened && (
+                    <button
+                      type="button"
+                      className="wax-seal-btn"
+                      onClick={() => handleOpenPostcard(latest.id)}
+                      aria-label={`Break wax seal to read postcard from ${latest.from}`}
+                    >
+                      <span>Break<br />Seal</span>
+                    </button>
+                  )}
+                </section>
+              );
+            })()}
+
             <section className="mode-grid mode-grid-4">
               <button type="button" className="mode-card" onClick={() => setView('chronicle')}>
                 <div className="mode-card-top">
@@ -555,6 +616,9 @@ export default function App() {
             chronicleState={state.chronicle}
             traits={state.traits}
             onStartChapter={handleStartChronicleChapter}
+            onCheckIn={(querent, chapterData) =>
+              handleStartChronicleChapter(querent, chapterData, 'single')
+            }
           />
         )}
 

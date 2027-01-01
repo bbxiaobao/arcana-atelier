@@ -1,18 +1,21 @@
 import { useState } from 'react';
 import { Shuffle } from 'lucide-react';
+import { playCardSlide, playShuffle } from '../utils/sound.js';
 import cardBackImg from '../assets/card-back.jpg';
 
-export function DeckFan({ count = 13, remainingToDraw, onPickCard, onAutoDraw }) {
+export function DeckFan({ count = 13, remainingToDraw, soundEnabled = true, onPickCard, onAutoDraw }) {
   const [drawnIndices, setDrawnIndices] = useState([]);
   const [reshuffleKey, setReshuffleKey] = useState(0);
 
   const handlePick = (idx) => {
     if (remainingToDraw <= 0 || drawnIndices.includes(idx)) return;
+    playCardSlide(soundEnabled);
     setDrawnIndices((prev) => [...prev, idx]);
     onPickCard();
   };
 
   const handleShuffle = () => {
+    playShuffle(soundEnabled);
     setDrawnIndices([]);
     setReshuffleKey((k) => k + 1);
   };
@@ -27,7 +30,11 @@ export function DeckFan({ count = 13, remainingToDraw, onPickCard, onAutoDraw })
           : `Pick ${remainingToDraw} cards from the deck`}
       </div>
 
-      <div className="deck-fan-stage" key={reshuffleKey} aria-label="Fanned tarot deck">
+      <div
+        className={`deck-fan-stage ${reshuffleKey > 0 ? 'fan-riffle' : ''}`}
+        key={reshuffleKey}
+        aria-label="Fanned tarot deck"
+      >
         {Array.from({ length: count }).map((_, idx) => {
           const norm = idx / spread - 0.5; // -0.5 .. +0.5
           const ty = Math.round(Math.abs(norm) * Math.abs(norm) * 56);

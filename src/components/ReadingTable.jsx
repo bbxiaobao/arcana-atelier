@@ -12,14 +12,20 @@ import {
 } from 'lucide-react';
 import { SPREADS } from '../data/spreads.js';
 import { getCardOrientationData } from '../data/deck.js';
-import { TRAIT_META } from '../data/stories.js';
+import { TRAIT_META, buildVisitorReaction } from '../data/stories.js';
 import {
   analyzeSpreadEnergy,
   buildInterpretationChoices,
   buildSynthesisOptions,
   drawCards,
 } from '../utils/readingEngine.js';
-import { playChime, playPaperRustle, playQuillTick } from '../utils/sound.js';
+import {
+  playChime,
+  playFlip,
+  playPaperRustle,
+  playQuillTick,
+  playSealStamp,
+} from '../utils/sound.js';
 import { TarotCard } from './TarotCard.jsx';
 import { DeckFan } from './DeckFan.jsx';
 import { CardArtwork } from './CardArtwork.jsx';
@@ -122,11 +128,10 @@ export function ReadingTable({
         const next = [...revealed];
         next[idx] = true;
         setRevealed(next);
-        if (deckPool[idx].card.arcana === 'major') {
-          playChime(settings.sound, 'major');
-        } else {
-          playPaperRustle(settings.sound);
-        }
+        playFlip(settings.sound, {
+          isMajor: deckPool[idx].card.arcana === 'major',
+          isReversed: deckPool[idx].isReversed,
+        });
       }
       return;
     }
@@ -138,13 +143,15 @@ export function ReadingTable({
   const handleRevealAll = () => {
     const hadMajor = deckPool.some((d) => d.card.arcana === 'major');
     setRevealed(Array(totalSlots).fill(true));
-    if (hadMajor) playChime(settings.sound, 'major');
-    else playPaperRustle(settings.sound);
+    playFlip(settings.sound, { isMajor: hadMajor, isReversed: false });
   };
 
   const handleChooseInterpretation = (slotIdx, choice) => {
     if (answers[slotIdx]) return;
-    playQuillTick(settings.sound);
+    playChime(
+      settings.sound,
+      choice.quality === 'best' ? 'match' : choice.quality === 'partial' ? 'partial' : 'other'
+    );
     setAnswers((prev) => ({ ...prev, [slotIdx]: choice }));
     const id = setTimeout(() => {
       feedbackRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -183,7 +190,7 @@ export function ReadingTable({
   };
 
   const handleChooseCounsel = (option) => {
-    playChime(settings.sound, 'complete');
+    playSealStamp(settings.sound);
     setCounselPick(option);
     finalizeReading(synthesisPick, option);
   };
@@ -223,13 +230,16 @@ export function ReadingTable({
         chapter: session.chapterData?.chapter || null,
         chapterTitle: session.chapterData?.title || null,
         counsel: chosenCounsel,
+        leadCardId: deckPool[0]?.card?.id || null,
+        leadCardName: deckPool[0]?.card?.name || null,
+        leadCardReversed: Boolean(deckPool[0]?.isReversed),
         accuracy: summary.accuracy,
         xpEarned: summary.xpEarned,
         cardResults,
         synthesisCorrect: totalSlots > 1 ? synPick?.id === energy.dominantKey : null,
       });
       setRecorded(true);
-      if (!chosenCounsel) playChime(settings.sound, 'complete');
+      if (!chosenCounsel) playSealStamp(settings.sound);
     }
     setPhase('critique');
   };
@@ -368,6 +378,7 @@ export function ReadingTable({
           <DeckFan
             count={13}
             remainingToDraw={totalSlots - drawnCount}
+            soundEnabled={settings.sound}
             onPickCard={handlePickFromFan}
             onAutoDraw={handleAutoDraw}
           />
@@ -716,20 +727,26 @@ export function ReadingTable({
           </div>
 
           {counselPick && (
-            <div
-              style={{
-                padding: '1rem 1.2rem',
-                borderLeft: '3px solid var(--gold)',
-                background: 'rgba(157, 118, 43, 0.08)',
-                borderRadius: '0 6px 6px 0',
-                marginBottom: '1.25rem',
-              }}
-            >
+            <div className="visitor-reaction-card">
               <div className="eyebrow" style={{ marginBottom: '0.25rem' }}>
                 Story Outcome · +{TRAIT_META[counselPick.trait]?.label}
               </div>
               <p style={{ margin: 0, fontSize: '1.08rem', color: 'var(--ink-primary)' }}>
                 {counselPick.outcomeSummary}
+              </p>
+              <div className="postcard-tease">
+                A wax-sealed postcard from {session.querent.name} now waits on your Parlor table.
+              </div>
+            </div>
+          )}
+
+          {session.mode === 'salon' && session.promptData && deckPool[0] && (
+            <div className="visitor-reaction-card">
+              <div className="eyebrow" style={{ marginBottom: '0.25rem' }}>
+                {session.promptData.name} Reacts
+              </div>
+              <p style={{ margin: 0, fontSize: '1.05rem', color: 'var(--ink-primary)' }}>
+                {buildVisitorReaction(session.promptData, deckPool[0].card, deckPool[0].isReversed)}
               </p>
             </div>
           )}
