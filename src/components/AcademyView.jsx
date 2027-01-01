@@ -20,6 +20,7 @@ import { MAJOR_ARCANA, getCardById } from '../data/deck.js';
 import { CardArtwork } from './CardArtwork.jsx';
 import { TarotCard } from './TarotCard.jsx';
 import { OrnamentDivider } from './OrnamentDivider.jsx';
+import { RichText } from './RichText.jsx';
 
 export function AcademyView({
   completedLessons,
@@ -38,6 +39,7 @@ export function AcademyView({
   const [courtRank, setCourtRank] = useState(13);
   const [reversalCardId, setReversalCardId] = useState('major-08');
   const [reversalFlipped, setReversalFlipped] = useState(true);
+  const [selectedLensOverride, setSelectedLensOverride] = useState(null);
   const [journeyCardId, setJourneyCardId] = useState('major-00');
 
   const activeIdx = ACADEMY_LESSONS.findIndex((l) => l.id === activeLessonId);
@@ -125,7 +127,7 @@ export function AcademyView({
 
         <div className="lesson-prose">
           {lesson.paragraphs.map((p, i) => (
-            <p key={i}>{p}</p>
+            <p key={i}><RichText text={p} /></p>
           ))}
         </div>
 
@@ -177,7 +179,7 @@ export function AcademyView({
                     {sampleCard.visualAnchors?.map((a) => (
                       <div className="anchor-item" key={a.symbol}>
                         <strong>{a.symbol}</strong>
-                        <p>{a.lookFor}</p>
+                        <p><RichText text={a.lookFor} /></p>
                       </div>
                     ))}
                   </div>
@@ -312,7 +314,7 @@ export function AcademyView({
                   <p>{derivedCard.readingVoice?.upright}</p>
                 </div>
                 <p style={{ margin: '0.6rem 0 0', fontSize: '0.9rem', fontStyle: 'italic', color: 'var(--ink-muted)' }}>
-                  Beginner watch: {derivedCard.shadowWatch}
+                  Beginner watch: <RichText text={derivedCard.shadowWatch} />
                 </p>
               </div>
             </div>
@@ -381,30 +383,45 @@ export function AcademyView({
           </div>
         )}
 
-        {lesson.interactiveTool === 'reversals' && revCard && (
+        {lesson.interactiveTool === 'reversals' && revCard && (() => {
+          const activeLensId = selectedLensOverride || revCard.reversalLens?.mode || 'Blocked';
+          const activeLensObj = REVERSAL_LENSES.find((l) => l.id === activeLensId) || REVERSAL_LENSES[0];
+          const isPrimaryLens = activeLensId === revCard.reversalLens?.mode;
+          return (
           <div className="lab-box">
             <div className="eyebrow" style={{ marginBottom: '0.55rem' }}>
               <RotateCw size={12} style={{ verticalAlign: '-1px', marginRight: '0.35rem' }} />
-              Interactive Lab · The Four Reversal Lenses
+              Interactive Lab · Tap Any Lens to Shift {revCard.name}’s Reading
             </div>
             <div className="lens-grid">
               {REVERSAL_LENSES.map((lens) => {
-                const isCardLens = revCard.reversalLens?.mode === lens.id;
+                const isSelected = activeLensId === lens.id;
+                const isRecommended = revCard.reversalLens?.mode === lens.id;
                 return (
-                  <div key={lens.id} className={`lens-card ${isCardLens ? 'highlighted' : ''}`}>
+                  <button
+                    key={lens.id}
+                    type="button"
+                    className={`lens-card ${isSelected ? 'highlighted' : ''}`}
+                    onClick={() => {
+                      setSelectedLensOverride(lens.id);
+                      setReversalFlipped(true);
+                    }}
+                  >
                     <div className="lens-head">
-                      <span>
-                        {lens.glyph} {lens.label}
-                      </span>
-                      {isCardLens && <span className="eyebrow" style={{ fontSize: '0.58rem' }}>Active Lens</span>}
+                      <div className="lens-head-row">
+                        <span>{lens.glyph} {lens.label}</span>
+                        {isRecommended && (
+                          <span className="eyebrow" style={{ fontSize: '0.54rem' }}>Best Fit</span>
+                        )}
+                      </div>
                     </div>
-                    <p style={{ margin: '0.2rem 0 0.35rem', fontWeight: 600, fontSize: '0.94rem' }}>
+                    <p style={{ margin: '0.2rem 0 0.28rem', fontWeight: 600, fontSize: '0.9rem' }}>
                       {lens.summary}
                     </p>
-                    <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>
-                      {lens.cue}
+                    <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--ink-secondary)' }}>
+                      <RichText text={lens.cue} />
                     </p>
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -417,7 +434,10 @@ export function AcademyView({
                     key={cid}
                     type="button"
                     className={`filter-pill ${reversalCardId === cid ? 'active' : ''}`}
-                    onClick={() => setReversalCardId(cid)}
+                    onClick={() => {
+                      setReversalCardId(cid);
+                      setSelectedLensOverride(null);
+                    }}
                   >
                     {c.name}
                   </button>
@@ -444,19 +464,32 @@ export function AcademyView({
               </div>
               <div className="lab-detail-col">
                 <span className={`orientation-badge ${reversalFlipped ? 'reversed' : 'upright'}`}>
-                  {reversalFlipped ? `Reversed · ${revCard.reversalLens?.mode} Lens` : 'Upright'}
+                  {reversalFlipped ? `Reversed · ${activeLensObj.label} Lens` : 'Upright'}
                 </span>
                 <p style={{ margin: '0.55rem 0', fontSize: '1.02rem' }}>
-                  {reversalFlipped ? revCard.reversed.core : revCard.upright.core}
+                  {reversalFlipped
+                    ? isPrimaryLens
+                      ? revCard.reversed.core
+                      : `Reading ${revCard.name} through the ${activeLensObj.label} lens: ${activeLensObj.summary} ${activeLensObj.cue}`
+                    : revCard.upright.core}
                 </p>
                 <div className="voice-callout">
-                  <div className="eyebrow">Speak It Aloud</div>
-                  <p>{reversalFlipped ? revCard.readingVoice?.reversed : revCard.readingVoice?.upright}</p>
+                  <div className="eyebrow">
+                    {reversalFlipped ? `Spoken via ${activeLensObj.label}` : 'Speak It Aloud'}
+                  </div>
+                  <p>
+                    {reversalFlipped
+                      ? isPrimaryLens
+                        ? revCard.readingVoice?.reversed
+                        : `“Read ${revCard.name} inverted as ${activeLensObj.label.toLowerCase()}: ${activeLensObj.example}”`
+                      : revCard.readingVoice?.upright}
+                  </p>
                 </div>
               </div>
             </div>
           </div>
-        )}
+          );
+        })()}
 
         {lesson.interactiveTool === 'weaving' && (
           <div className="lab-box">

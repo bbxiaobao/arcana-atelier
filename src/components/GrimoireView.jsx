@@ -5,6 +5,7 @@ import { computeMasteryLevel } from '../utils/storage.js';
 import { CardArtwork } from './CardArtwork.jsx';
 import { TarotCard } from './TarotCard.jsx';
 import { OrnamentDivider } from './OrnamentDivider.jsx';
+import { RichText } from './RichText.jsx';
 
 const FILTERS = [
   ['all', 'All 78'],
@@ -322,12 +323,12 @@ export function GrimoireView({
                       {selectedCard.visualAnchors?.map((a) => (
                         <div className="anchor-item" key={a.symbol}>
                           <strong>{a.symbol}</strong>
-                          <p>{a.lookFor}</p>
+                          <p><RichText text={a.lookFor} /></p>
                         </div>
                       ))}
                     </div>
                     <p style={{ margin: '0 0 0.55rem', fontSize: '0.92rem', color: 'var(--ink-secondary)' }}>
-                      <strong>Full RWS Scene:</strong> {selectedCard.imagery}
+                      <strong>Full RWS Scene:</strong> <RichText text={selectedCard.imagery} />
                     </p>
                     <p
                       style={{
@@ -339,7 +340,7 @@ export function GrimoireView({
                         fontSize: '0.95rem',
                       }}
                     >
-                      Ask the querent: “{selectedCard.prompt}”
+                      Ask the querent: “<RichText text={selectedCard.prompt} />”
                     </p>
                   </div>
                 )}
@@ -349,13 +350,13 @@ export function GrimoireView({
                     {selectedCard.reversalLens && (
                       <div className="anchor-item" style={{ marginBottom: '0.6rem' }}>
                         <strong>Reversal Lens: {selectedCard.reversalLens.mode}</strong>
-                        <p>{selectedCard.reversalLens.cue} {selectedCard.reversalLens.shift}</p>
+                        <p><RichText text={`${selectedCard.reversalLens.cue} ${selectedCard.reversalLens.shift}`} /></p>
                       </div>
                     )}
                     {selectedCard.shadowWatch && (
                       <div className="anchor-item" style={{ marginBottom: '0.6rem', borderLeftColor: 'var(--wax)' }}>
                         <strong>Beginner Trap to Avoid</strong>
-                        <p>{selectedCard.shadowWatch}</p>
+                        <p><RichText text={selectedCard.shadowWatch} /></p>
                       </div>
                     )}
                     {selectedCard.contrast && (
@@ -373,7 +374,7 @@ export function GrimoireView({
                             </button>
                           )}
                         </div>
-                        <p>{selectedCard.contrast.diff}</p>
+                        <p><RichText text={selectedCard.contrast.diff} /></p>
                       </div>
                     )}
                     <div>

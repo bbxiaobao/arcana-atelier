@@ -197,7 +197,7 @@ export const ACADEMY_LESSONS = [
       'Instead of memorizing forty separate pip meanings, learn ONE ten-step arc: Aces plant a seed; Twos weigh balance or choice; Threes bloom outward; Fours build shelter (or rut); Fives shatter Four’s comfort with friction; Sixes restore ease; Sevens pause to strategize; Eights build motion or habit; Nines ripen right before the edge; Tens overflow into a brand-new cycle.',
       'Watch how effortlessly every card reveals itself! What is a Five (disruption) + Air (mind/words)? Bitter verbal clash—the Five of Swords. Five + Water (heart)? Spilled loss and grief—the Five of Cups. Five + Earth (home/resources)? Winter scarcity outside a lit window—the Five of Pentacles.',
     ],
-    practiceCue: 'Use the interactive Suit × Stage Matrix below to derive 5 random Minor cards aloud before tapping to verify.',
+    practiceCue: 'Use the interactive Suit × Stage Matrix above to derive 5 random Minor cards aloud before tapping to verify.',
   },
   {
     id: 'lesson-courts',

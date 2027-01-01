@@ -24,6 +24,7 @@ import { TarotCard } from './TarotCard.jsx';
 import { DeckFan } from './DeckFan.jsx';
 import { CardArtwork } from './CardArtwork.jsx';
 import { OrnamentDivider } from './OrnamentDivider.jsx';
+import { RichText } from './RichText.jsx';
 
 function getInitials(name) {
   return name
@@ -509,12 +510,12 @@ export function ReadingTable({
               </div>
               {activeDrawn.card.shadowWatch && (
                 <p style={{ margin: '0.2rem 0 0', fontSize: '0.92rem', color: 'var(--ink-secondary)' }}>
-                  <strong>Beginner watch:</strong> {activeDrawn.card.shadowWatch}
+                  <strong>Beginner watch:</strong> <RichText text={activeDrawn.card.shadowWatch} />
                 </p>
               )}
               {activeDrawn.card.contrast && (
                 <p style={{ margin: '0.12rem 0 0', fontSize: '0.9rem', fontStyle: 'italic', color: 'var(--ink-muted)' }}>
-                  Compare with <strong>{activeDrawn.card.contrast.cardName}</strong>: {activeDrawn.card.contrast.diff}
+                  Compare with <strong>{activeDrawn.card.contrast.cardName}</strong>: <RichText text={activeDrawn.card.contrast.diff} />
                 </p>
               )}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.55rem', flexWrap: 'wrap', gap: '0.5rem' }}>

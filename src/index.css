@@ -2069,23 +2069,25 @@ img {
 
 /* ===== Academy Shelf ===== */
 .academy-shelf {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-  gap: 0.55rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
   margin-bottom: 1.35rem;
 }
 
 .lesson-chip {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.62rem 0.72rem;
-  border-radius: var(--radius-sm);
+  gap: 0.5rem;
+  padding: 0.52rem 0.85rem 0.52rem 0.55rem;
+  border-radius: 999px;
   border: 1px solid var(--rule);
-  background: rgba(251, 247, 238, 0.78);
+  background: rgba(251, 247, 238, 0.82);
   cursor: pointer;
   text-align: left;
   transition: all 0.2s var(--ease-out);
+  white-space: nowrap;
 }
 
 .lesson-chip:hover {
@@ -2107,15 +2109,15 @@ img {
 }
 
 .lesson-chip-num {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   border: 1px solid var(--rule-gold);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-display);
-  font-size: 0.66rem;
+  font-size: 0.64rem;
   font-weight: 600;
   color: var(--gold);
   flex-shrink: 0;
@@ -2124,9 +2126,9 @@ img {
 
 .lesson-chip-text {
   display: flex;
-  flex-direction: column;
-  line-height: 1.15;
-  min-width: 0;
+  align-items: baseline;
+  gap: 0.42rem;
+  line-height: 1.1;
 }
 
 .lesson-chip-text strong {
@@ -2135,13 +2137,10 @@ img {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .lesson-chip-text small {
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-style: italic;
   color: var(--ink-muted);
 }
@@ -2185,7 +2184,7 @@ img {
 
 .lab-split {
   display: grid;
-  grid-template-columns: 185px 1fr;
+  grid-template-columns: 198px 1fr;
   gap: 1.4rem;
   align-items: start;
 }
@@ -2195,6 +2194,10 @@ img {
   flex-direction: column;
   align-items: center;
   gap: 0.55rem;
+}
+
+.lab-card-col .btn {
+  white-space: nowrap;
 }
 
 .lab-detail-col {
@@ -2333,10 +2336,21 @@ img {
 }
 
 .lens-card {
-  padding: 0.68rem 0.8rem;
+  padding: 0.72rem 0.85rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--rule);
-  background: rgba(250, 245, 234, 0.72);
+  background: rgba(250, 245, 234, 0.78);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  transition: all 0.18s var(--ease-out);
+}
+
+.lens-card:hover {
+  border-color: var(--gold);
+  background: var(--parchment-light);
 }
 
 .lens-card.highlighted {
@@ -2347,15 +2361,24 @@ img {
 
 .lens-head {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.35rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.18rem;
   font-family: var(--font-display);
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-primary);
+  white-space: nowrap;
+}
+
+.lens-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 0.35rem;
 }
 
 /* Weaving Trio */
@@ -2536,25 +2559,32 @@ img {
 
 .modal-tabs {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 0.25rem;
   margin: 0.65rem 0 0.85rem;
   border-bottom: 1px solid var(--rule);
   padding-bottom: 0.45rem;
+  scrollbar-width: none;
+}
+
+.modal-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .modal-tab {
   background: transparent;
   border: 1px solid transparent;
   border-radius: 999px;
-  padding: 0.3rem 0.72rem;
+  padding: 0.28rem 0.62rem;
   font-family: var(--font-display);
-  font-size: 0.66rem;
+  font-size: 0.62rem;
   font-weight: 600;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-muted);
   cursor: pointer;
+  white-space: nowrap;
   transition: all 0.18s ease;
 }
 
