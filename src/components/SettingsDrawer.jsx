@@ -1,10 +1,18 @@
+import { useState } from 'react';
 import { RotateCcw, X } from 'lucide-react';
 
 export function SettingsDrawer({ open, settings, onUpdateSettings, onReset, onClose }) {
+  const [confirmingReset, setConfirmingReset] = useState(false);
+
   if (!open) return null;
 
+  const handleClose = () => {
+    setConfirmingReset(false);
+    onClose();
+  };
+
   return (
-    <div className="drawer-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label="Atelier Settings">
+    <div className="drawer-backdrop" onClick={handleClose} role="dialog" aria-modal="true" aria-label="Atelier Settings">
       <div className="drawer-panel" onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
@@ -13,7 +21,7 @@ export function SettingsDrawer({ open, settings, onUpdateSettings, onReset, onCl
               Table Rules
             </h2>
           </div>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Close settings">
+          <button type="button" className="icon-btn" onClick={handleClose} aria-label="Close settings">
             <X size={18} />
           </button>
         </div>
@@ -21,7 +29,7 @@ export function SettingsDrawer({ open, settings, onUpdateSettings, onReset, onCl
         <div className="setting-row">
           <div className="setting-label">Deck Scope</div>
           <p className="setting-desc">
-            Practice with the full 78-card Rider-Waite-Smith deck or focus on the 22 Major Arcana first.
+            Draw from the full 78-card Smith-Waite deck or keep things cozy with the 22 Major Arcana.
           </p>
           <div className="segmented-control">
             <button
@@ -44,7 +52,7 @@ export function SettingsDrawer({ open, settings, onUpdateSettings, onReset, onCl
         <div className="setting-row">
           <div className="setting-label">Reversed Cards</div>
           <p className="setting-desc">
-            Allow cards to appear upside down with nuanced shadow/internalized meanings.
+            Allow cards to appear upside down for inward, shifting, or releasing shades of meaning.
           </p>
           <div className="segmented-control">
             <button
@@ -65,9 +73,9 @@ export function SettingsDrawer({ open, settings, onUpdateSettings, onReset, onCl
         </div>
 
         <div className="setting-row">
-          <div className="setting-label">Study Hints</div>
+          <div className="setting-label">Reading Cues</div>
           <p className="setting-desc">
-            Choose whether card keywords appear while you interpret a reading.
+            Keep visual clues tucked behind a Peek button, always visible, or hidden in Salon pulls.
           </p>
           <div className="segmented-control">
             <button
@@ -97,7 +105,7 @@ export function SettingsDrawer({ open, settings, onUpdateSettings, onReset, onCl
         <div className="setting-row">
           <div className="setting-label">Parlor Sound Effects</div>
           <p className="setting-desc">
-            Subtle synthesized paper rustles, quill ticks, and brass chimes.
+            Soft synthesized paper rustles, quill ticks, and brass chimes.
           </p>
           <div className="segmented-control">
             <button
@@ -118,19 +126,44 @@ export function SettingsDrawer({ open, settings, onUpdateSettings, onReset, onCl
         </div>
 
         <div style={{ marginTop: 'auto', paddingTop: '1rem' }}>
-          <button
-            type="button"
-            className="btn btn-outline btn-sm"
-            style={{ width: '100%', color: 'var(--wax)', borderColor: 'rgba(127, 47, 41, 0.35)' }}
-            onClick={() => {
-              if (window.confirm('Clear all saved readings, card mastery, and chronicle progress?')) {
-                onReset();
-                onClose();
-              }
-            }}
-          >
-            <RotateCcw size={14} /> Reset Atelier Ledger
-          </button>
+          {!confirmingReset ? (
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              style={{ width: '100%', color: 'var(--wax)', borderColor: 'rgba(127, 47, 41, 0.35)' }}
+              onClick={() => setConfirmingReset(true)}
+            >
+              <RotateCcw size={14} /> Reset Atelier Ledger
+            </button>
+          ) : (
+            <div className="reset-confirm-box" role="alert">
+              <p>
+                This clears your saved daily card, journal, card notes, Chronicle choices &amp; traits,
+                completed Academy lessons, XP, and table settings on this device.
+              </p>
+              <div style={{ display: 'flex', gap: '0.5rem' }}>
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  style={{ flex: 1 }}
+                  onClick={() => setConfirmingReset(false)}
+                >
+                  Keep My Ledger
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-sm reset-danger-btn"
+                  style={{ flex: 1 }}
+                  onClick={() => {
+                    onReset();
+                    handleClose();
+                  }}
+                >
+                  Clear All
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

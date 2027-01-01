@@ -467,11 +467,15 @@ export function AcademyView({
                   {reversalFlipped ? `Reversed · ${activeLensObj.label} Lens` : 'Upright'}
                 </span>
                 <p style={{ margin: '0.55rem 0', fontSize: '1.02rem' }}>
-                  {reversalFlipped
-                    ? isPrimaryLens
-                      ? revCard.reversed.core
-                      : `Reading ${revCard.name} through the ${activeLensObj.label} lens: ${activeLensObj.summary} ${activeLensObj.cue}`
-                    : revCard.upright.core}
+                  <RichText
+                    text={
+                      reversalFlipped
+                        ? isPrimaryLens
+                          ? revCard.reversed.core
+                          : `Reading ${revCard.name} through the ${activeLensObj.label} lens: ${activeLensObj.summary} ${activeLensObj.cue}`
+                        : revCard.upright.core
+                    }
+                  />
                 </p>
                 <div className="voice-callout">
                   <div className="eyebrow">

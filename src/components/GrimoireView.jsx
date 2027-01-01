@@ -34,8 +34,6 @@ const STAGE_FILTERS = [
   ['14', 'Kings (Outward)'],
 ];
 
-const MASTERY_LABEL = ['Unseen', 'Encountered', 'Familiar', 'Mastered'];
-
 export function GrimoireView({
   mastery,
   studyNotes = {},
@@ -55,7 +53,6 @@ export function GrimoireView({
     onClearInitialCard?.();
   };
 
-  const masteredCount = FULL_DECK.filter((c) => computeMasteryLevel(mastery[c.id]) === 3).length;
   const seenCount = FULL_DECK.filter((c) => computeMasteryLevel(mastery[c.id]) > 0).length;
 
   const filtered = useMemo(() => {
@@ -91,7 +88,7 @@ export function GrimoireView({
     <section className="fade-in">
       <div style={{ textAlign: 'center', maxWidth: '660px', margin: '0 auto 1rem' }}>
         <div className="eyebrow">
-          Masterclass Grimoire · {seenCount}/78 Encountered · {masteredCount} Mastered
+          Deck Codex · {seenCount}/78 Met So Far
         </div>
         <h1 className="display-heading" style={{ fontSize: 'clamp(1.7rem, 3.2vw, 2.35rem)', marginTop: '0.35rem' }}>
           The Seventy-Eight Plates
@@ -181,7 +178,10 @@ export function GrimoireView({
                     </div>
                   </div>
                 </div>
-                <div className="mastery-pips" title={`Mastery: ${MASTERY_LABEL[level]}${hasNote ? ' · Personal note saved' : ''}`}>
+                <div
+                  className="mastery-pips"
+                  title={`${level > 0 ? `Met ${mastery[card.id]?.seen || 1}×` : 'Not yet pulled'}${hasNote ? ' · Personal note saved' : ''}`}
+                >
                   {[1, 2, 3].map((pip) => (
                     <span
                       key={pip}
@@ -232,10 +232,9 @@ export function GrimoireView({
                   <RotateCw size={13} /> Flip to {previewReversed ? 'Upright' : 'Reversed'}
                 </button>
                 <div style={{ fontSize: '0.78rem', color: 'var(--ink-muted)', textAlign: 'center' }}>
-                  {MASTERY_LABEL[computeMasteryLevel(mastery[selectedCard.id])]}
                   {mastery[selectedCard.id]?.seen
-                    ? ` · ${mastery[selectedCard.id].correct}/${mastery[selectedCard.id].seen}`
-                    : ''}
+                    ? `Met ${mastery[selectedCard.id].seen}×`
+                    : 'Not yet pulled'}
                 </div>
               </div>
 
@@ -250,9 +249,9 @@ export function GrimoireView({
                 {/* Modal Tabs */}
                 <div className="modal-tabs" role="tablist">
                   {[
-                    ['intuition', 'Intuition & Voice'],
-                    ['symbols', 'Symbols & Prompt'],
-                    ['reversals', 'Reversals & Contrast'],
+                    ['intuition', 'Intuition'],
+                    ['symbols', 'Symbols'],
+                    ['reversals', 'Reversals'],
                   ].map(([key, label]) => (
                     <button
                       key={key}
@@ -294,7 +293,7 @@ export function GrimoireView({
                         ))}
                       </div>
                       <p style={{ margin: 0, fontSize: '0.96rem' }}>
-                        {(previewReversed ? selectedCard.reversed : selectedCard.upright).core}
+                        <RichText text={(previewReversed ? selectedCard.reversed : selectedCard.upright).core} />
                       </p>
                     </div>
 
@@ -303,9 +302,13 @@ export function GrimoireView({
                         Speak This Card Aloud ({previewReversed ? 'Reversed' : 'Upright'})
                       </div>
                       <p>
-                        {previewReversed
-                          ? selectedCard.readingVoice?.reversed
-                          : selectedCard.readingVoice?.upright}
+                        <RichText
+                          text={
+                            previewReversed
+                              ? selectedCard.readingVoice?.reversed
+                              : selectedCard.readingVoice?.upright
+                          }
+                        />
                       </p>
                     </div>
 

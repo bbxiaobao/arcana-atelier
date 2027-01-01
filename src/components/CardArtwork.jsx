@@ -230,8 +230,14 @@ function CourtOverlay({ suit, number }) {
   );
 }
 
-export function CardArtwork({ card, className = 'plate-artwork-svg' }) {
+export function CardArtwork({ card, className = 'plate-artwork-svg', eager = false }) {
   if (!card) return null;
+
+  const imgLoading = eager ? 'eager' : 'lazy';
+  const imgDecoding = eager ? 'sync' : 'async';
+  const altText = card.imagery
+    ? `${card.name} — ${card.imagery}`
+    : `${card.name} gilded botanical tarot illustration`;
 
   if (card.arcana === 'major') {
     const src = getPlateSrc(card.id);
@@ -240,10 +246,10 @@ export function CardArtwork({ card, className = 'plate-artwork-svg' }) {
         <div className="card-art-layer">
           <img
             src={src}
-            alt={`${card.name} dark feminine botanical Rider-Waite-Smith illustration`}
+            alt={altText}
             className="plate-artwork-img"
-            loading="lazy"
-            decoding="async"
+            loading={imgLoading}
+            decoding={imgDecoding}
           />
         </div>
       );
@@ -260,8 +266,8 @@ export function CardArtwork({ card, className = 'plate-artwork-svg' }) {
           alt=""
           className="plate-artwork-img"
           aria-hidden="true"
-          loading="lazy"
-          decoding="async"
+          loading={imgLoading}
+          decoding={imgDecoding}
         />
       )}
       <svg
@@ -269,7 +275,7 @@ export function CardArtwork({ card, className = 'plate-artwork-svg' }) {
         viewBox="0 0 100 140"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
-        aria-label={`${card.name} dark botanical RWS illustration`}
+        aria-label={altText}
       >
         {card.number === 1 ? (
           <AceOverlay suit={card.suit} />

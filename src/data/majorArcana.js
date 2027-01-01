@@ -110,7 +110,7 @@ export const MAJOR_ARCANA = [
       shift: 'Ask softly: is the skill being hidden out of insecurity, or dressed up to convince others before the work is real?',
     },
     readingVoice: {
-      upright: '“Look at how complete your workbench already is—you aren’t missing the missing piece, you’re being invited to aim your attention like a wand and begin.”',
+      upright: '“Look at how complete your workbench already is—you aren’t missing the crucial piece, you’re being invited to aim your attention like a wand and begin.”',
       reversed: '“The skill here is genuinely real, yet something feels slightly off-channel—either your focus is pulled thin across too many aims, or smooth words are outpacing steady substance.”',
     },
     shadowWatch: 'Avoid reading this as "guaranteed instant magic." The Magician shows *potential plus responsibility*—magic requires the hands to actually move.',
@@ -290,7 +290,7 @@ export const MAJOR_ARCANA = [
       upright: '“This asks for clean bones: name the rule, hold the line kindly, and step squarely into stewardship so everyone around you can breathe inside clear walls.”',
       reversed: '“Notice where the structure has grown brittle or absent—tightening a clenched fist rarely earns trust, yet drifting with no boundaries drains everyone too.”',
     },
-    shadowWatch: 'Do not automatically read The Emperor as a menacing patriarch. At his best, he is *reliable protection, self-governance, and grounded leadership* of any gender.',
+    shadowWatch: 'Do not automatically read The Emperor as a menacing patriarch. At their best, The Emperor embodies *reliable protection, self-governance, and grounded stewardship*—a sovereign beyond any single gender.',
     contrast: {
       cardId: 'major-11',
       cardName: 'Justice',
@@ -331,7 +331,7 @@ export const MAJOR_ARCANA = [
     energy: {
       tempo: 'Steady & ceremonial',
       tone: 'Grounded, reverent, principled',
-      somatic: 'Slow breath inside an old library or workshop smelled of cedar and beeswax.',
+      somatic: 'Slow breath inside an old library or workshop smelling of cedar and beeswax.',
     },
     journey: {
       act: 1,
@@ -663,7 +663,7 @@ export const MAJOR_ARCANA = [
     upright: {
       keywords: ['clarity', 'fair balance', 'integrity', 'reckoning'],
       short: 'Read both hands together: the scales weigh cleanly, and the upright sword keeps truth unmistakably straight.',
-      core: 'Right at the exact hinge of the Major Arcana (card XI of XXII), Justice looks straight out at you. No blindfold here—Rider-Waite-Smith Justice sees *everything* clearly. Cause meets effect, choices meet consequence, and clean honesty restores peace.',
+      core: 'Right at the hinge of the Major Arcana (the 12th of 22 cards, numeral XI), Justice looks straight out at you. No blindfold here—Rider-Waite-Smith Justice sees *everything* clearly. Cause meets effect, choices meet consequence, and clean honesty restores peace.',
       theme: 'clarity',
       advice: 'Weigh the plain facts without spin, own your real share, and align your word with fair action.',
       shadow: 'Using "objectivity" as a cold shield against human warmth, or prosecuting past mistakes endlessly.',
@@ -766,7 +766,7 @@ export const MAJOR_ARCANA = [
     contrast: {
       cardId: 'swords-08',
       cardName: 'Eight of Swords',
-      diff: 'Eight of Swords feels blindfolded and trapped by anxious stories; The Hanged Man has open eyes, calm posture, and chooses the pause willingly.',
+      diff: 'Eight of Swords feels blindfolded and trapped by anxious stories; The Hanged Man rests with serene closed eyes, calm posture, and chooses the pause willingly.',
     },
   },
   {
@@ -898,8 +898,8 @@ export const MAJOR_ARCANA = [
     astrology: 'Capricorn',
     upright: {
       keywords: ['compulsion', 'loose chains', 'shadow', 'bargain'],
-      short: 'Read the loose neck collars first: the trap holds less tightly than fear claims—name the hidden payoff.',
-      core: 'The Devil shines a candid lamp on compulsion, craving, cynicism, and unspoken bargains. Notice the chains are wide enough to lift right over both heads! We stay hooked not because iron is unbreakable, but because fear or habit still whispers it feels safer inside.',
+      short: 'Notice what feels locked: even when chains look heavy, the 1909 Smith-Waite tradition draws loose collars—name the hidden payoff.',
+      core: 'The Devil shines a candid lamp on compulsion, craving, cynicism, and unspoken bargains. In the classic 1909 Smith-Waite plate, those chains sit wide enough to lift right over both heads! We stay hooked not because iron is unbreakable, but because fear or habit still whispers it feels safer inside.',
       theme: 'caution',
       advice: 'Look steadily at what comfort or protection the habit promises before blaming outside forces.',
       shadow: 'Drowning in shame instead of curiosity, or pretending you hold zero agency inside the loop.',
@@ -911,10 +911,10 @@ export const MAJOR_ARCANA = [
       theme: 'release',
       advice: 'Walk cleanly past the pedestal without peeking backward for old reassurance.',
     },
-    imagery: 'Beneath an inverted pentagram, a horned winged figure sits atop a dark pedestal holding a downward torch while two figures below wear conspicuously loose golden collars.',
+    imagery: 'Beneath an inverted pentagram, a horned winged figure sits atop a dark pedestal holding a downward torch while two figures stand chained below (drawn with loose collars in the 1909 Smith-Waite tradition).',
     prompt: 'Which seemingly locked chain actually rests loosely enough to lift off once named?',
     visualAnchors: [
-      { symbol: 'Loose golden collars', lookFor: 'The key RWS secret! Ask where the querent actually has more freedom to step away than they feel.' },
+      { symbol: 'Chains & collars', lookFor: 'The classic 1909 Smith-Waite secret draws loose collars—ask where more freedom already exists than fear admits.' },
       { symbol: 'Inverted pentagram', lookFor: 'Matter or impulse ruling over spirit—check where short-term ease hijacks long-term values.' },
       { symbol: 'Downward torch', lookFor: 'Desire and shadow heat: not evil, yet burning blindly without steady light.' },
     ],

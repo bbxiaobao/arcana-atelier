@@ -23,8 +23,8 @@ export function DeckFan({ count = 13, remainingToDraw, onPickCard, onAutoDraw })
     <div className="deck-fan-wrap fade-in">
       <div className="eyebrow">
         {remainingToDraw === 1
-          ? 'Draw 1 more card from the fan'
-          : `Draw ${remainingToDraw} cards from the fan`}
+          ? 'Tap any card that calls to you'
+          : `Pick ${remainingToDraw} cards from the deck`}
       </div>
 
       <div className="deck-fan-stage" key={reshuffleKey} aria-label="Fanned tarot deck">
@@ -40,11 +40,9 @@ export function DeckFan({ count = 13, remainingToDraw, onPickCard, onAutoDraw })
               type="button"
               className={`fan-card-btn ${isDrawn ? 'drawn' : ''}`}
               style={{
-                '--norm': norm.toFixed(4),
                 '--tx': `calc(${norm.toFixed(4)} * var(--fan-spread, 540px))`,
                 '--ty': `${ty}px`,
                 '--rot': `${rot}deg`,
-                transform: `translate(calc(${norm.toFixed(4)} * var(--fan-spread, 540px)), ${ty}px) rotate(${rot}deg)`,
                 zIndex: idx + 1,
               }}
               onClick={() => handlePick(idx)}
@@ -59,11 +57,13 @@ export function DeckFan({ count = 13, remainingToDraw, onPickCard, onAutoDraw })
 
       <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap', justifyContent: 'center' }}>
         <button type="button" className="btn btn-outline btn-sm" onClick={handleShuffle}>
-          <Shuffle size={14} /> Shuffle Fan
+          <Shuffle size={14} /> Shuffle Deck
         </button>
-        <button type="button" className="btn btn-gold btn-sm" onClick={onAutoDraw}>
-          Deal Remaining Spread
-        </button>
+        {remainingToDraw > 1 && (
+          <button type="button" className="btn btn-gold btn-sm" onClick={onAutoDraw}>
+            Deal Remaining Spread
+          </button>
+        )}
       </div>
     </div>
   );

@@ -107,7 +107,13 @@ function makeCard(suit, number, [keywords, short, core, theme, advice, shadow, r
     element: meta.element,
     astrology: ASTRO[suit][number],
     upright: { keywords, short, core, theme, advice, shadow },
-    reversed: { keywords: revKeywords, short: revShort, core: revCore, theme: theme === 'caution' ? 'release' : 'caution', advice: revAdvice },
+    reversed: {
+      keywords: revKeywords,
+      short: revShort,
+      core: revCore,
+      theme: mode === 'Releasing' ? 'release' : mode === 'Internalized' ? 'harmony' : 'caution',
+      advice: revAdvice,
+    },
     imagery,
     prompt,
     visualAnchors: [
@@ -116,13 +122,22 @@ function makeCard(suit, number, [keywords, short, core, theme, advice, shadow, r
     ],
     energy: {
       tempo: number <= 3 ? 'Rising & fresh' : number <= 6 ? 'Shifting & active' : number <= 10 ? 'Full & pressing' : meta.tempo,
-      tone: theme === 'caution' ? 'Alert, candid, protective' : theme === 'release' ? 'Clearing, tender, honest' : theme === 'harmony' ? 'Warm, buoyant, reciprocal' : theme === 'clarity' ? 'Crisp, direct, awake' : meta.tempo,
+      tone:
+        theme === 'caution'
+          ? 'Alert, candid, protective'
+          : theme === 'release'
+            ? 'Clearing, tender, direct'
+            : theme === 'harmony'
+              ? 'Warm, buoyant, reciprocal'
+              : theme === 'clarity'
+                ? 'Crisp, direct, awake'
+                : 'Grounded, purposeful, alive',
       somatic: meta.somatic,
     },
     formula: {
       suitLens: meta.suitLens,
       numberLens: numLens,
-      synthesis: `${rank} (${number <= 10 ? `stage ${number}` : rank}) + ${meta.element} = ${short}`,
+      synthesis: `${rank}${number <= 10 ? ` (stage ${number})` : ''} + ${meta.element} = ${short}`,
     },
     reversalLens: {
       mode,
@@ -269,7 +284,7 @@ const WANDS_SPECS = {
     ['No human figure', 'Pure velocity—events move fast right now almost on their own.'],
     ['Open clear sky', 'Nothing blocks the landing; look where things finally unstick.'],
     'Blocked', 'swords-12', 'Knight of Swords', 'Knight of Swords is a *person/mind* charging fiercely; Eight of Wands is *circumstances and news* rushing cleanly forward.',
-    'Beginners love spotting the only Minor pip card with no person—its story is pure *speed and alignment*!',
+    'Beginners love spotting one of only two Minor pips with no figure (alongside Three of Swords)—its story is pure *speed and alignment*!',
   ],
   9: [
     ['resilience', 'vigilance', 'endurance', 'last stretch'],
@@ -347,9 +362,9 @@ const WANDS_SPECS = {
     'A poised queen framed by sunflowers and blooming roses, a watchful black cat resting close.',
     'How can you claim your full warmth without dimming anyone beside you?',
     ['Sunflower & black cat', 'Bright outward radiance paired cleanly with quiet shadowy intuition.'],
-    ['Open poised seat', 'She warms others simply by refusing to shrink.'],
+    ['Open poised seat', 'The Queen of Wands warms others simply by refusing to shrink.'],
     'Internalized', 'major-19', 'The Sun', 'The Sun is clear universal daylight; Queen of Wands is *embodied human charisma and creative poise*.',
-    'The Queen of Wands is never merely "extroverted"—her black cat signals deep witchy intuition beneath her glow.',
+    'The Queen of Wands is never merely "extroverted"—the black cat signals uncanny, grounded intuition beneath that glow.',
   ],
   14: [
     ['vision', 'leadership', 'boldness', 'mastery'],
@@ -362,7 +377,7 @@ const WANDS_SPECS = {
     'Trade loud orders for one sharp question and listen out the room.',
     'A sovereign grasping a living staff amidst gilded lion motifs and blooming briar roses.',
     'Where does bold vision ask you to rally others instead of carrying every flame solo?',
-    ['Living staff in hand', 'He directs Fire deliberately instead of getting burned by it.'],
+    ['Living staff in hand', 'The King of Wands directs Fire deliberately instead of getting burned by it.'],
     ['Lion emblem', 'Earned courage paired with calm oversight.'],
     'Excess', 'major-04', 'The Emperor', 'The Emperor anchors stable protective laws; King of Wands sparks bold ventures and creative expansion.',
     'Notice the Court progression: Page sparks → Knight charges → Queen warms → King *builds the beacon*.',
@@ -429,7 +444,7 @@ const CUPS_SPECS = {
     'Say yes to one gentle invitation that breaks the routine.',
     'Three grounded cups before a contemplative viewer while a fourth gleams just out of sight.',
     'What quiet gift right beside you might weariness be hiding?',
-    ['Averted gaze', 'Notice *noticing*—is numbness protecting a tired heart?'],
+    ['Averted gaze', 'Pause and notice—is numbness protecting a tired heart?'],
     ['Unclaimed fourth cup', 'Opportunity often arrives quietly rather than knocking hard.'],
     'Releasing', 'cups-05', 'Five of Cups', 'Five of Cups mourns real *loss*; Four of Cups sits in flatter *apathy or emotional fullness*.',
     'Never scold Four of Cups as "ungrateful!" Sometimes stillness simply means the cup needs emptying before refilling.',
@@ -573,10 +588,10 @@ const CUPS_SPECS = {
     'Pause caretaking briefly to restore steady inner footing.',
     'A lidded ornate chalice glowing beside weeping willow fronds and calm pearl tides.',
     'How can you stay warmly present without carrying feelings that aren’t yours?',
-    ['Lidded chalice', 'Only Queen with a *closed* cup—she protects sacred depth inside clear edges!'],
+    ['Lidded chalice', 'Only Queen with a *closed* cup—protecting sacred depth inside clear edges!'],
     ['Edge of sea and sand', 'Feeling deeply *without* dissolving into the wave.'],
     'Excess', 'major-02', 'The High Priestess', 'High Priestess holds cosmic silence and hidden mystery; Queen of Cups offers warm, deeply attuned human empathy.',
-    'Look at the closed cup! Queen of Cups isn’t a sponge—her genius is *compassion with shoreline*.',
+    'Look at the closed cup! Queen of Cups isn’t a sponge—their genius is *compassion with shoreline*.',
   ],
   14: [
     ['emotional poise', 'diplomacy', 'balance', 'compassion'],
@@ -722,7 +737,7 @@ const SWORDS_SPECS = {
     'Which rule keeping you boxed in lives more strongly in thought than in fact?',
     ['Wide gaps between blades', 'Notice the fence is *incomplete*—panic just exaggerates its height.'],
     ['Loose bindings', 'Power wasn’t stolen; it’s waiting for one honest move.'],
-    'Releasing', 'major-12', 'The Hanged Man', 'The Hanged Man chooses calm suspension with open eyes; Eight of Swords feels stuck inside anxious stories.',
+    'Releasing', 'major-12', 'The Hanged Man', 'The Hanged Man chooses calm suspension with serene closed eyes; Eight of Swords feels stuck inside anxious stories.',
     'Always read Eight of Swords with deep tenderness—the mind’s cage *feels* real until kindness checks the lock.',
   ],
   9: [
@@ -792,7 +807,7 @@ const SWORDS_SPECS = {
   13: [
     ['discernment', 'independence', 'honesty', 'wit'],
     'Clear boundaries and crisp intellect separate genuine truth from empty flattery.',
-    'Queen meets Air: Water inside Air! Experienced clarity tempered by grief—she cuts pretense cleanly while honoring truth.',
+    'Queen meets Air: Water inside Air! Experienced clarity tempered by grief—cutting pretense cleanly while honoring truth.',
     'clarity', 'Tell the truth gracefully, set crisp expectations, and prize real fairness.', 'Icy detachment, sharp sarcasm, or locking warmth behind clever wit.',
     ['bitterness', 'coldness', 'harsh judgment', 'isolated wit'],
     'Old hurt hardens insight into sharpness; soften judgment with honest mercy.',
@@ -800,10 +815,10 @@ const SWORDS_SPECS = {
     'Separate the real boundary from the lingering sting of old betrayal.',
     'A poised upright blade centered above curling clouds, feathers, and lavender.',
     'Where does honest grace ask you to be unmistakable without turning cold?',
-    ['Open beckoning hand', 'Yes she holds steel—yet her other hand invites *plain honest dialogue*.'],
+    ['Open beckoning hand', 'Holding steel in one hand, yet extending the other to invite *plain honest dialogue*.'],
     ['High clear air', 'Perspective earned by walking through storms and staying upright.'],
     'Excess', 'major-11', 'Justice', 'Justice represents impartial universal law; Queen of Swords brings *lived human discernment, humor, and crisp boundaries*.',
-    'Never paint Queen of Swords as "mean!" She is **blessed relief from gaslighting, ambiguity, and empty flattery**.',
+    'Never paint Queen of Swords as "mean!" This card is **blessed relief from double-talk, ambiguity, and empty flattery**.',
   ],
   14: [
     ['authority', 'logic', 'integrity', 'fair judgment'],

@@ -27,6 +27,8 @@ export const DEFAULT_STATE = {
   completedLessons: [],
   // personal intuitive notes per cardId -> string
   studyNotes: {},
+  // { dateKey: string, cardId: string, isReversed: boolean, pulled: boolean } | null
+  dailyDraw: null,
 };
 
 export function loadState() {
@@ -44,6 +46,7 @@ export function loadState() {
       journal: Array.isArray(parsed.journal) ? parsed.journal.slice(0, 20) : [],
       completedLessons: Array.isArray(parsed.completedLessons) ? parsed.completedLessons : [],
       studyNotes: parsed.studyNotes || {},
+      dailyDraw: parsed.dailyDraw || null,
     };
   } catch {
     return DEFAULT_STATE;

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -59,9 +59,22 @@ export function ReadingTable({
   const [counselPick, setCounselPick] = useState(null);
   const [recorded, setRecorded] = useState(false);
 
+  const timersRef = useRef([]);
+  const feedbackRef = useRef(null);
+  const critiqueRef = useRef(null);
+
   useEffect(() => {
-    if (phase === 'draw' || phase === 'critique') {
+    const timers = timersRef.current;
+    return () => {
+      timers.forEach((id) => clearTimeout(id));
+    };
+  }, []);
+
+  useEffect(() => {
+    if (phase === 'draw') {
       window.scrollTo({ top: 0, behavior: 'auto' });
+    } else if (phase === 'critique') {
+      critiqueRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }, [phase]);
 
@@ -81,20 +94,25 @@ export function ReadingTable({
 
   const cardSize = totalSlots >= 5 ? 'sm' : totalSlots === 1 ? 'lg' : 'md';
 
+  const scheduleRevealPhase = (delayMs) => {
+    const id = setTimeout(() => setPhase('reveal'), delayMs);
+    timersRef.current.push(id);
+  };
+
   const handlePickFromFan = () => {
     if (drawnCount >= totalSlots) return;
     playPaperRustle(settings.sound);
     const nextCount = drawnCount + 1;
     setDrawnCount(nextCount);
     if (nextCount >= totalSlots) {
-      setTimeout(() => setPhase('reveal'), 340);
+      scheduleRevealPhase(320);
     }
   };
 
   const handleAutoDraw = () => {
     playPaperRustle(settings.sound);
     setDrawnCount(totalSlots);
-    setTimeout(() => setPhase('reveal'), 220);
+    scheduleRevealPhase(220);
   };
 
   const handleFlipCard = (idx) => {
@@ -128,6 +146,10 @@ export function ReadingTable({
     if (answers[slotIdx]) return;
     playQuillTick(settings.sound);
     setAnswers((prev) => ({ ...prev, [slotIdx]: choice }));
+    const id = setTimeout(() => {
+      feedbackRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 80);
+    timersRef.current.push(id);
   };
 
   const handleAdvanceAfterInterpret = () => {
@@ -254,9 +276,9 @@ export function ReadingTable({
             ['draw', 'Draw'],
             ['reveal', 'Reveal'],
             ['interpret', 'Interpret'],
-            ...(totalSlots > 1 ? [['synthesize', 'Synthesize']] : []),
+            ...(totalSlots > 1 ? [['synthesize', 'Weather']] : []),
             ...(session.mode === 'chronicle' ? [['counsel', 'Counsel']] : []),
-            ['critique', 'Critique'],
+            ['critique', 'Summary'],
           ].map(([key, label]) => {
             const order = ['draw', 'reveal', 'interpret', 'synthesize', 'counsel', 'critique'];
             const currentIdx = order.indexOf(phase);
@@ -329,10 +351,12 @@ export function ReadingTable({
                 isReversed={deckPool[idx].isReversed}
                 flipped={revealed[idx]}
                 size={cardSize}
+                eager
                 positionLabel={pos.label}
                 selected={phase === 'interpret' && activeSlot === idx}
                 status={slotStatus}
                 showRevealHint={phase === 'reveal' && !revealed[idx]}
+                revealHintText="Tap to Reveal"
                 onClick={() => handleFlipCard(idx)}
               />
             );
@@ -354,10 +378,16 @@ export function ReadingTable({
           <div style={{ textAlign: 'center', marginTop: '1.35rem' }} className="fade-in">
             {!allRevealed ? (
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.65rem' }}>
-                <span className="italic-lead">Turn each engraving face-up when you feel ready.</span>
-                <button type="button" className="btn btn-outline btn-sm" onClick={handleRevealAll}>
-                  <Eye size={14} /> Reveal All Cards
-                </button>
+                <span className="italic-lead">
+                  {totalSlots === 1
+                    ? 'Tap the card when you feel ready.'
+                    : 'Turn each card face-up when you feel ready.'}
+                </span>
+                {totalSlots > 1 && (
+                  <button type="button" className="btn btn-outline btn-sm" onClick={handleRevealAll}>
+                    <Eye size={14} /> Reveal All Cards
+                  </button>
+                )}
               </div>
             ) : (
               <button
@@ -368,7 +398,7 @@ export function ReadingTable({
                   setPhase('interpret');
                 }}
               >
-                Begin Reading <ArrowRight size={15} />
+                Read {totalSlots === 1 ? 'This Card' : 'the Spread'} <ArrowRight size={15} />
               </button>
             )}
           </div>
@@ -381,7 +411,9 @@ export function ReadingTable({
           <div className="interp-head">
             <div>
               <div className="eyebrow">
-                Position {activeSlot + 1} of {totalSlots} · {activePos.label}
+                {totalSlots === 1
+                  ? activePos.label
+                  : `Position ${activeSlot + 1} of ${totalSlots} · ${activePos.label}`}
               </div>
               <h3 className="interp-card-title">
                 <span>{activeDrawn.card.name}</span>
@@ -402,7 +434,7 @@ export function ReadingTable({
                 className="btn btn-outline btn-sm"
                 onClick={() => setPeekedSlots((prev) => ({ ...prev, [activeSlot]: true }))}
               >
-                <BookOpen size={14} /> Peek Keywords
+                <BookOpen size={14} /> Peek Cues
               </button>
             )}
           </div>
@@ -422,9 +454,13 @@ export function ReadingTable({
               <div className="coaching-row">
                 <span className="coaching-tag">See First</span>
                 <span>
-                  {activeDrawn.card.visualAnchors?.[0]
-                    ? `${activeDrawn.card.visualAnchors[0].symbol}: ${activeDrawn.card.visualAnchors[0].lookFor}`
-                    : activeDrawn.card.imagery}
+                  <RichText
+                    text={
+                      activeDrawn.card.visualAnchors?.[0]
+                        ? `${activeDrawn.card.visualAnchors[0].symbol}: ${activeDrawn.card.visualAnchors[0].lookFor}`
+                        : activeDrawn.card.imagery
+                    }
+                  />
                 </span>
               </div>
               <div className="coaching-row">
@@ -481,36 +517,42 @@ export function ReadingTable({
           </div>
 
           {activeAnswer && (
-            <div className={`feedback-banner ${activeAnswer.quality} fade-in`}>
+            <div ref={feedbackRef} className={`feedback-banner ${activeAnswer.quality} fade-in`}>
               <div className="feedback-title">
                 {activeAnswer.quality === 'best' ? (
                   <>
-                    <CheckCircle2 size={15} /> True Resonance
+                    <CheckCircle2 size={15} /> Spot On
                   </>
                 ) : activeAnswer.quality === 'partial' ? (
                   <>
-                    <AlertCircle size={15} /> Polarity Reversed
+                    <AlertCircle size={15} /> Flipped Meaning
                   </>
                 ) : (
                   <>
-                    <AlertCircle size={15} /> Different Archetype
+                    <AlertCircle size={15} /> Another Card’s Mood
                   </>
                 )}
               </div>
-              <p style={{ margin: 0, fontSize: '1.01rem' }}>{activeAnswer.explanation}</p>
+              <p style={{ margin: 0, fontSize: '1.01rem' }}>
+                <RichText text={activeAnswer.explanation} />
+              </p>
               <div className="voice-callout compact">
                 <div className="eyebrow" style={{ fontSize: '0.58rem' }}>
-                  How to Speak This {activeDrawn.isReversed ? 'Reversed' : 'Upright'} Card Aloud
+                  In Plain Voice ({activeDrawn.isReversed ? 'Reversed' : 'Upright'})
                 </div>
                 <p>
-                  {activeDrawn.isReversed
-                    ? activeDrawn.card.readingVoice?.reversed
-                    : activeDrawn.card.readingVoice?.upright}
+                  <RichText
+                    text={
+                      activeDrawn.isReversed
+                        ? activeDrawn.card.readingVoice?.reversed
+                        : activeDrawn.card.readingVoice?.upright
+                    }
+                  />
                 </p>
               </div>
               {activeDrawn.card.shadowWatch && (
                 <p style={{ margin: '0.2rem 0 0', fontSize: '0.92rem', color: 'var(--ink-secondary)' }}>
-                  <strong>Beginner watch:</strong> <RichText text={activeDrawn.card.shadowWatch} />
+                  <strong>Watch out for:</strong> <RichText text={activeDrawn.card.shadowWatch} />
                 </p>
               )}
               {activeDrawn.card.contrast && (
@@ -528,10 +570,10 @@ export function ReadingTable({
                   {!allInterpreted
                     ? 'Next Card'
                     : totalSlots > 1
-                      ? 'Synthesize Spread'
+                      ? 'Read the Weather'
                       : session.mode === 'chronicle'
                         ? 'Deliver Counsel'
-                        : 'View Master Critique'}{' '}
+                        : 'See Reading Summary'}{' '}
                   <ArrowRight size={14} />
                 </button>
               </div>
@@ -543,9 +585,9 @@ export function ReadingTable({
       {/* Phase: Synthesize Elemental Balance */}
       {phase === 'synthesize' && (
         <div className="sheet fade-in">
-          <div className="eyebrow">Spread Synthesis · Elemental Dignity</div>
+          <div className="eyebrow">Spread Synthesis · Elemental Weather</div>
           <h3 className="display-heading" style={{ fontSize: '1.3rem', marginTop: '0.25rem' }}>
-            Read the Current Beneath the Whole Table
+            Feel the Weather Across the Table
           </h3>
           <p style={{ margin: '0.45rem 0 0.85rem', color: 'var(--ink-secondary)' }}>
             Look across your {totalSlots} drawn cards ({energy.majors} Major Arcana, {energy.reversals}{' '}
@@ -597,13 +639,13 @@ export function ReadingTable({
               <div className="feedback-title">
                 <Sparkles size={15} />{' '}
                 {synthesisPick.id === energy.dominantKey
-                  ? 'Clear Synthesis (+15% Bonus)'
-                  : `Closer Current: ${energy.dominantKey}`}
+                  ? 'Clear Weather Reading'
+                  : `Strongest Current: ${energy.dominantKey}`}
               </div>
               <p style={{ margin: 0 }}>{energy.summary}</p>
               <div style={{ marginTop: '0.6rem', display: 'flex', justifyContent: 'flex-end' }}>
                 <button type="button" className="btn btn-primary btn-sm" onClick={handleAdvanceAfterSynthesis}>
-                  {session.mode === 'chronicle' ? 'Speak Your Counsel' : 'View Master Critique'}{' '}
+                  {session.mode === 'chronicle' ? 'Speak Your Counsel' : 'See Reading Summary'}{' '}
                   <ArrowRight size={14} />
                 </button>
               </div>
@@ -646,29 +688,28 @@ export function ReadingTable({
         </div>
       )}
 
-      {/* Phase: Master Reader Critique */}
+      {/* Phase: Reading Summary */}
       {phase === 'critique' && (
-        <div className="sheet fade-in">
+        <div ref={critiqueRef} className="sheet fade-in">
           <div className="critique-score-row">
             <div className="wax-seal-score">
-              <span className="wax-seal-num">{finalSummary.accuracy}%</span>
-              <span className="wax-seal-label">Resonance</span>
+              <span className="wax-seal-num">{totalSlots}</span>
+              <span className="wax-seal-label">{totalSlots === 1 ? 'Card' : 'Cards'}</span>
             </div>
             <div style={{ flex: 1, minWidth: '220px' }}>
               <div className="eyebrow">
                 {session.mode === 'chronicle'
                   ? `Chapter ${session.chapterData.chapter} Sealed · +${finalSummary.xpEarned} XP`
-                  : `Salon Reading Recorded · +${finalSummary.xpEarned} XP`}
+                  : `Reading Saved · +${finalSummary.xpEarned} XP`}
               </div>
               <h3 className="display-heading" style={{ fontSize: '1.45rem', marginTop: '0.2rem' }}>
                 {finalSummary.accuracy >= 85
-                  ? 'Clear-Eyed Reading'
+                  ? 'Luminous Reading'
                   : finalSummary.accuracy >= 60
-                    ? 'Steady Intuition'
-                    : 'A Deepening Study'}
+                    ? 'Warm Intuition'
+                    : 'Quiet Discovery'}
               </h3>
               <p style={{ margin: '0.35rem 0 0', color: 'var(--ink-secondary)' }}>
-                {finalSummary.bestCount} of {totalSlots} positions read cleanly on first instinct.{' '}
                 {energy.summary}
               </p>
             </div>
@@ -685,7 +726,7 @@ export function ReadingTable({
               }}
             >
               <div className="eyebrow" style={{ marginBottom: '0.25rem' }}>
-                Chronicle Outcome · +{TRAIT_META[counselPick.trait]?.label}
+                Story Outcome · +{TRAIT_META[counselPick.trait]?.label}
               </div>
               <p style={{ margin: 0, fontSize: '1.08rem', color: 'var(--ink-primary)' }}>
                 {counselPick.outcomeSummary}
@@ -693,31 +734,33 @@ export function ReadingTable({
             </div>
           )}
 
-          {/* How to Weave This Spread Aloud */}
-          <div className="voice-callout" style={{ marginBottom: '1.15rem' }}>
-            <div className="eyebrow" style={{ marginBottom: '0.35rem' }}>
-              Master Reader Walkthrough · How to Speak This Spread as One Story
+          {/* Only show the spread story synthesis for multi-card spreads (avoids repeating 1-card voice 3×) */}
+          {totalSlots > 1 && (
+            <div className="voice-callout" style={{ marginBottom: '1.15rem' }}>
+              <div className="eyebrow" style={{ marginBottom: '0.35rem' }}>
+                How This Spread Speaks Together
+              </div>
+              <p style={{ margin: 0, fontSize: '1rem', lineHeight: 1.55 }}>
+                {deckPool.map((d, i) => {
+                  const pos = spread.positions[i].label;
+                  const voice = (d.isReversed ? d.card.readingVoice?.reversed : d.card.readingVoice?.upright) || '';
+                  const cleanVoice = voice.replace(/^[“"]+|[”"]+$/g, '');
+                  return (
+                    <span key={d.card.id}>
+                      <strong>{pos} ({d.card.name}{d.isReversed ? ' · R' : ''}):</strong>{' '}
+                      <RichText text={cleanVoice} />
+                      {i < deckPool.length - 1 ? ' ' : ''}
+                    </span>
+                  );
+                })}
+              </p>
             </div>
-            <p style={{ margin: 0, fontSize: '1rem', lineHeight: 1.55 }}>
-              {deckPool.map((d, i) => {
-                const pos = spread.positions[i].label;
-                const voice = (d.isReversed ? d.card.readingVoice?.reversed : d.card.readingVoice?.upright) || '';
-                const cleanVoice = voice.replace(/^[“"]+|[”"]+$/g, '');
-                return (
-                  <span key={d.card.id}>
-                    <strong>{pos} ({d.card.name}{d.isReversed ? ' · R' : ''}):</strong>{' '}
-                    {cleanVoice}
-                    {i < deckPool.length - 1 ? ' ' : ''}
-                  </span>
-                );
-              })}
-            </p>
-          </div>
+          )}
 
           <OrnamentDivider compact />
 
           <h4 className="display-heading" style={{ fontSize: '0.9rem', marginTop: '0.9rem' }}>
-            Ledger of Drawn Plates
+            Your Drawn Cards
           </h4>
 
           <div className="critique-card-list">
@@ -727,7 +770,7 @@ export function ReadingTable({
               return (
                 <div className="critique-card-row" key={drawn.card.id}>
                   <div className={`critique-mini-thumb ${drawn.isReversed ? 'rev' : ''}`}>
-                    <CardArtwork card={drawn.card} />
+                    <CardArtwork card={drawn.card} eager />
                   </div>
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
@@ -750,14 +793,14 @@ export function ReadingTable({
                                 ? 'var(--sage)'
                                 : ans.quality === 'partial'
                                   ? 'var(--gold)'
-                                  : 'var(--wax)',
+                                  : 'var(--ink-muted)',
                           }}
                         >
                           {ans.quality === 'best'
-                            ? 'Matched'
+                            ? 'Clear Match'
                             : ans.quality === 'partial'
-                              ? 'Opposite Polarity'
-                              : 'Missed'}
+                              ? 'Flipped Meaning'
+                              : 'Another Lens'}
                         </span>
                       )}
                     </div>
@@ -772,10 +815,10 @@ export function ReadingTable({
                       {drawn.card.name}
                     </h4>
                     <p style={{ margin: '0 0 0.3rem', fontSize: '0.98rem', color: 'var(--ink-secondary)' }}>
-                      {info.core}
+                      <RichText text={info.core} />
                     </p>
                     <p style={{ margin: 0, fontSize: '0.9rem', fontStyle: 'italic', color: 'var(--ink-muted)' }}>
-                      Reflect: {drawn.card.prompt}
+                      Reflect: <RichText text={drawn.card.prompt} />
                     </p>
                   </div>
                 </div>
@@ -795,11 +838,11 @@ export function ReadingTable({
             }}
           >
             <button type="button" className="btn btn-outline" onClick={onExit}>
-              {session.mode === 'chronicle' ? 'Return to Querents' : 'Choose Another Spread'}
+              {session.mode === 'chronicle' ? 'Return to Stories' : 'Choose Another Spread'}
             </button>
             {session.mode === 'salon' && (
               <button type="button" className="btn btn-primary" onClick={onAnotherSalon}>
-                <RotateCcw size={15} /> Draw Another Visitor
+                <RotateCcw size={15} /> Next Visitor
               </button>
             )}
           </div>

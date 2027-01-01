@@ -164,8 +164,8 @@ export const ACADEMY_LESSONS = [
     sampleCardIds: ['major-00', 'major-12', 'major-15'],
     coreRule: 'Never recite a textbook definition before you actually describe the picture out loud.',
     paragraphs: [
-      'Your eyes already know half the reading before memory even turns on. When you pull a card, pause for three slow breaths and ask four plain questions of the artwork itself: Where is the figure looking? Is their posture open, guarded, moving, or still? What sits behind them on the horizon? What single detail jumps out first?',
-      'Try it on The Hanged Man (XII): before worrying about "sacrifice," notice the serene face and radiant halo—this pause is peaceful, not tragic. Try it on The Devil (XV): look at the conspicuously loose collars around both necks before naming "bondage"—freedom is closer than fear whispers.',
+      'Your eyes already know half the reading before memory even turns on. In 1909, artist Pamela Colman Smith ("Pixie") illustrated all 56 scenic Minor Arcana pips for a flat fee with no royalties—giving readers living pictures instead of bare sticks and coins. Pause for three slow breaths and ask four plain questions of the artwork itself: Where is the figure looking? Is their posture open, guarded, moving, or still? What sits behind them? What single detail jumps out first?',
+      'Try it on The Hanged Man (XII): before worrying about "sacrifice," notice the serene face and radiant halo—this pause is peaceful, not tragic. Try it on The Devil (XV): traditional Smith-Waite plates draw conspicuously loose collars around both necks (even when stylized decks paint heavier chains)—freedom is often closer than fear whispers.',
     ],
     practiceCue: 'Pick any card in the Grimoire and speak two visual observations before reading a single keyword.',
   },

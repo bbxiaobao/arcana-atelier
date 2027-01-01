@@ -1922,6 +1922,10 @@ img {
 }
 
 @media (max-width: 720px) {
+  html,
+  body {
+    background-attachment: scroll;
+  }
   .site-header {
     flex-wrap: wrap;
     justify-content: center;
@@ -1965,54 +1969,78 @@ img {
     inset: 6px;
   }
   .site-header {
-    padding: 0.65rem 0.75rem;
-    padding-top: max(0.65rem, env(safe-area-inset-top));
-    gap: 0.5rem;
+    padding: 0.55rem 0.75rem;
+    padding-top: max(0.55rem, env(safe-area-inset-top));
+    gap: 0.45rem;
     justify-content: space-between;
   }
   .brand-title {
-    font-size: 0.92rem;
-    letter-spacing: 0.1em;
+    font-size: 0.9rem;
+    letter-spacing: 0.09em;
   }
   .brand-sub {
-    font-size: 0.7rem;
+    font-size: 0.68rem;
   }
   .site-nav {
     order: 3;
     width: 100%;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
-    justify-content: space-between;
+    justify-content: flex-start;
     gap: 0.25rem;
-    padding-bottom: 2px;
+    padding: 0 0.75rem 2px 0.1rem;
     scrollbar-width: none;
+    mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
   }
   .site-nav::-webkit-scrollbar {
     display: none;
   }
   .nav-tab {
-    padding: 0.38rem 0.62rem;
-    font-size: 0.68rem;
+    padding: 0.36rem 0.62rem;
+    font-size: 0.67rem;
     letter-spacing: 0.06em;
     white-space: nowrap;
+    flex-shrink: 0;
   }
   .main-content {
-    padding: 1rem 0.9rem max(2.5rem, env(safe-area-inset-bottom));
+    padding: 0.75rem 0.85rem max(2.5rem, env(safe-area-inset-bottom));
+  }
+  .ritual-hero {
+    gap: 0.95rem;
+    padding: 0.35rem 0 0.9rem;
+  }
+  .hero-copy h1 {
+    font-size: 1.72rem;
+    margin: 0.25rem 0 0.55rem;
+  }
+  .hero-copy p {
+    font-size: 1rem;
+    line-height: 1.5;
+    margin-bottom: 1rem;
+  }
+  .hero-stats {
+    margin-top: 1.15rem;
+    padding-top: 0.85rem;
+    gap: 1.15rem;
   }
   .hero-deck-stage {
-    height: 250px;
+    height: 242px;
   }
   .stage-card {
-    width: 138px;
+    width: 140px;
   }
   .stage-card-left {
-    transform: translate(-52px, 12px) rotate(-13deg);
+    transform: translate(-50px, 12px) rotate(-13deg);
   }
   .stage-card-right {
-    transform: translate(54px, 15px) rotate(12deg);
+    transform: translate(52px, 14px) rotate(12deg);
   }
   .tarot-card-3d.size-md {
     --card-w: 112px;
+  }
+  .tarot-card-3d.size-lg {
+    --card-w: 140px;
   }
   .tarot-card-3d.size-sm {
     --card-w: 98px;
@@ -2026,12 +2054,40 @@ img {
   .spread-row {
     gap: 0.65rem;
   }
-  .fan-card-btn {
-    width: 60px;
-  }
+  /* Thumb-friendly horizontal card ribbon on phones (zero overlap / >=74px targets) */
   .deck-fan-stage {
-    --fan-spread: min(260px, calc(100vw - 110px));
-    height: 138px;
+    height: auto;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: visible;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.85rem 0.55rem 0.6rem;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, transparent 0%, #000 3%, #000 94%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 3%, #000 94%, transparent 100%);
+  }
+  .deck-fan-stage::-webkit-scrollbar {
+    display: none;
+  }
+  .fan-card-btn {
+    position: relative;
+    bottom: auto;
+    flex: 0 0 74px;
+    width: 74px;
+    scroll-snap-align: center;
+    transform: none;
+  }
+  .fan-card-btn:hover:not(:disabled),
+  .fan-card-btn:active:not(:disabled) {
+    transform: translateY(-8px) scale(1.04);
+  }
+  .fan-card-btn.drawn {
+    transform: translateY(-28px) scale(0.8);
+    width: 74px;
   }
   .querent-card {
     grid-template-columns: 1fr;
@@ -2642,5 +2698,121 @@ img {
   }
   .coaching-tag {
     min-width: 0;
+  }
+}
+
+/* =====================================================================
+   PHASE 1 — DAILY RITUAL HERO, COLOPHON, RESET CONFIRM, FOCUS & MOTION
+   ===================================================================== */
+
+.ritual-hero {
+  grid-template-columns: 0.85fr 1.15fr;
+}
+
+.daily-reveal-card {
+  max-width: 52ch;
+}
+
+.daily-whisper {
+  font-size: 1.18rem;
+  line-height: 1.55;
+  color: var(--ink-primary);
+  margin: 0 0 0.55rem;
+}
+
+.daily-somatic {
+  font-family: var(--font-italic);
+  font-size: 1rem;
+  color: var(--ink-muted);
+  margin: 0 !important;
+}
+
+@media (max-width: 960px) {
+  .ritual-hero {
+    grid-template-columns: 1fr;
+  }
+  .daily-reveal-card {
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* Header compactness on very narrow phones */
+@media (max-width: 520px) {
+  .header-actions {
+    gap: 0.35rem;
+  }
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+  .brand-emblem {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+/* In-drawer reset confirmation */
+.reset-confirm-box {
+  padding: 0.85rem;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(127, 47, 41, 0.38);
+  background: rgba(127, 47, 41, 0.08);
+}
+
+.reset-confirm-box p {
+  margin: 0 0 0.65rem;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--ink-primary);
+}
+
+.reset-danger-btn {
+  background: var(--wax);
+  color: var(--parchment-light);
+  border: 1px solid var(--wax);
+}
+
+.reset-danger-btn:hover {
+  background: var(--wax-light);
+}
+
+/* Pamela Colman Smith colophon */
+.atelier-colophon {
+  margin-top: auto;
+  padding: 1.1rem 1rem max(1.35rem, env(safe-area-inset-bottom));
+  text-align: center;
+  font-family: var(--font-italic);
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+  border-top: 1px solid rgba(78, 61, 47, 0.14);
+}
+
+.atelier-colophon strong {
+  color: var(--ink-secondary);
+  font-weight: 600;
+}
+
+/* Accessible keyboard focus rings */
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.search-input:focus-visible,
+.study-note-area:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+/* Reduced motion respect */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

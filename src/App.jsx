@@ -5,17 +5,19 @@ import {
   Compass,
   Feather,
   GraduationCap,
+  RotateCcw,
   ScrollText,
   SlidersHorizontal,
   Sparkles,
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { FULL_DECK, getCardById } from './data/deck.js';
+import { FULL_DECK, getCardById, getCardOrientationData } from './data/deck.js';
 import { SPREAD_LIST } from './data/spreads.js';
 import { QUERENTS, SALON_PROMPTS } from './data/stories.js';
 import { ACADEMY_LESSONS } from './data/foundations.js';
-import { getMasterRank } from './utils/readingEngine.js';
+import { drawCards, getMasterRank } from './utils/readingEngine.js';
+import { playChime, playPaperRustle } from './utils/sound.js';
 import {
   computeMasteryLevel,
   loadState,
@@ -29,7 +31,13 @@ import { ChronicleView } from './components/ChronicleView.jsx';
 import { GrimoireView } from './components/GrimoireView.jsx';
 import { AcademyView } from './components/AcademyView.jsx';
 import { SettingsDrawer } from './components/SettingsDrawer.jsx';
+import { RichText } from './components/RichText.jsx';
 import cardBackImg from './assets/card-back.jpg';
+
+function getTodayKey() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
 
 function pickSalonPrompt(prevName = '') {
   const pool = SALON_PROMPTS.filter((p) => p.name !== prevName);
@@ -39,10 +47,13 @@ function pickSalonPrompt(prevName = '') {
 export default function App() {
   const [state, setState] = useState(loadState);
   const [view, setView] = useState('home'); // 'home' | 'academy' | 'chronicle' | 'salon' | 'grimoire' | 'reading'
-  const [selectedSpreadId, setSelectedSpreadId] = useState('soa');
+  const [selectedSpreadId, setSelectedSpreadId] = useState('single');
   const [activeSession, setActiveSession] = useState(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [grimoireExternalCard, setGrimoireExternalCard] = useState(null);
+  const [pendingDaily, setPendingDaily] = useState(() =>
+    drawCards(1, { scope: 'full', reversals: true })[0]
+  );
 
   useEffect(() => {
     saveState(state);
@@ -52,20 +63,89 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [view]);
 
+  const todayKey = getTodayKey();
+  const savedDaily =
+    state.dailyDraw?.dateKey === todayKey && state.dailyDraw?.cardId
+      ? state.dailyDraw
+      : null;
+  const dailyCard = savedDaily ? getCardById(savedDaily.cardId) : pendingDaily?.card;
+  const dailyReversed = savedDaily ? Boolean(savedDaily.isReversed) : Boolean(pendingDaily?.isReversed);
+  const dailyPulled = Boolean(savedDaily?.pulled && dailyCard);
+  const dailyOrientation = dailyCard ? getCardOrientationData(dailyCard, dailyReversed) : null;
+
   const rank = getMasterRank(state.xp);
-  const masteredCount = FULL_DECK.filter((c) => computeMasteryLevel(state.mastery[c.id]) === 3).length;
+  const collectedCount = FULL_DECK.filter((c) => computeMasteryLevel(state.mastery[c.id]) > 0).length;
   const completedChapters = QUERENTS.reduce(
     (sum, q) => sum + (state.chronicle[q.id]?.chaptersCompleted || 0),
     0
   );
   const totalChapters = QUERENTS.reduce((sum, q) => sum + q.chapters.length, 0);
 
-  const heroCenterCard = getCardById('major-17'); // The Star
-
   const updateSettings = (patch) => {
     setState((prev) => ({
       ...prev,
       settings: { ...prev.settings, ...patch },
+    }));
+  };
+
+  const handlePullDailyCard = () => {
+    if (dailyPulled) return;
+    const [drawn] = drawCards(1, {
+      scope: state.settings.deckScope,
+      reversals: state.settings.reversals,
+    });
+    const chosen = drawn || pendingDaily;
+    setPendingDaily(chosen);
+    if (chosen.card.arcana === 'major') {
+      playChime(state.settings.sound, 'major');
+    } else {
+      playPaperRustle(state.settings.sound);
+    }
+    setState((prev) => {
+      const current = prev.mastery[chosen.card.id] || { seen: 0, correct: 0 };
+      const entry = {
+        id: `${Date.now()}`,
+        mode: 'daily',
+        querentName: 'Daily Ritual',
+        spreadName: 'One-Card Pull',
+        chapter: null,
+        chapterTitle: null,
+        xpEarned: 15,
+        cards: [`${chosen.card.name}${chosen.isReversed ? ' (R)' : ''}`],
+        date: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+      };
+      return {
+        ...prev,
+        xp: prev.xp + 15,
+        readingsCompleted: prev.readingsCompleted + 1,
+        dailyDraw: {
+          dateKey: todayKey,
+          cardId: chosen.card.id,
+          isReversed: chosen.isReversed,
+          pulled: true,
+        },
+        mastery: {
+          ...prev.mastery,
+          [chosen.card.id]: {
+            seen: current.seen + 1,
+            correct: current.correct,
+          },
+        },
+        journal: [entry, ...prev.journal].slice(0, 20),
+      };
+    });
+  };
+
+  const handleDrawAnotherDaily = () => {
+    const [fresh] = drawCards(1, {
+      scope: state.settings.deckScope,
+      reversals: state.settings.reversals,
+    });
+    setPendingDaily(fresh);
+    playPaperRustle(state.settings.sound);
+    setState((prev) => ({
+      ...prev,
+      dailyDraw: null,
     }));
   };
 
@@ -132,14 +212,15 @@ export default function App() {
         }
       }
 
-      const isGoodReading = result.accuracy >= 65;
-      const nextStreak = isGoodReading ? prev.streak + 1 : 0;
+      // Zero-guilt streak: showing up always counts forward.
+      const nextStreak = prev.streak + 1;
 
       const entry = {
         id: `${Date.now()}`,
         mode: result.mode,
         querentName: result.querentName,
         spreadName: result.spreadName,
+        chapter: result.chapter,
         chapterTitle: result.chapterTitle,
         accuracy: result.accuracy,
         xpEarned: result.xpEarned,
@@ -163,6 +244,7 @@ export default function App() {
 
   const handleReset = () => {
     setState(resetAllState());
+    setPendingDaily(drawCards(1, { scope: 'full', reversals: true })[0]);
     setActiveSession(null);
     setView('home');
   };
@@ -201,17 +283,17 @@ export default function App() {
           <AtelierEmblem className="brand-emblem" />
           <div className="brand-text">
             <span className="brand-title">The Arcana Atelier</span>
-            <span className="brand-sub">Tarot Practice &amp; Chronicle</span>
+            <span className="brand-sub">Cozy Tarot Ritual &amp; Chronicle</span>
           </div>
         </button>
 
         <nav className="site-nav" aria-label="Primary navigation">
           {[
             ['home', 'Parlor', Sparkles],
-            ['academy', 'Academy', GraduationCap],
             ['chronicle', 'Chronicle', ScrollText],
             ['salon', 'Salon', Compass],
             ['grimoire', 'Grimoire', BookOpen],
+            ['academy', 'Academy', GraduationCap],
           ].map(([key, label, Icon]) => {
             const isActive =
               view === key ||
@@ -230,7 +312,7 @@ export default function App() {
         </nav>
 
         <div className="header-actions">
-          <div className="rank-chip" title={`${state.xp} XP accumulated`}>
+          <div className="rank-chip" title={`${state.xp} XP gathered`}>
             <Feather size={13} />
             <span>{rank.title}</span>
           </div>
@@ -259,69 +341,102 @@ export default function App() {
         {/* ===== PARLOR HOME ===== */}
         {view === 'home' && (
           <div className="fade-in">
-            <section className="home-hero">
-              <div className="hero-copy">
-                <div className="eyebrow">
-                  {state.settings.deckScope === 'full' ? '78-Card Intuitive RWS Masterclass' : '22 Major Arcana'}
-                  {' · '}
-                  {state.settings.reversals ? 'Reversals Active' : 'Upright Only'}
+            <section className="home-hero ritual-hero">
+              <div className="hero-deck-stage daily-stage">
+                <div className="stage-card stage-card-left" aria-hidden="true">
+                  <img className="stage-back-img" src={cardBackImg} alt="" />
                 </div>
-                <h1>Read the Image. Trust Your Intuition.</h1>
-                <p>
-                  A masterclass parlor where you learn to read Rider-Waite-Smith tarot by seeing
-                  story, element, stage, and energy — never rote flashcard memorization.
-                </p>
-
-                <div className="hero-cta-row">
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={() => setView('academy')}
-                  >
-                    Start Academy <ArrowRight size={15} />
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-outline"
-                    onClick={() => setView('chronicle')}
-                  >
-                    Enter Chronicle
-                  </button>
+                <div className="stage-card stage-card-right" aria-hidden="true">
+                  <img className="stage-back-img" src={cardBackImg} alt="" />
                 </div>
-
-                <div className="hero-stats">
-                  <div className="hero-stat">
-                    <span className="hero-stat-val">
-                      {state.completedLessons.length}/{ACADEMY_LESSONS.length}
-                    </span>
-                    <span className="hero-stat-label">Lessons</span>
-                  </div>
-                  <div className="hero-stat">
-                    <span className="hero-stat-val">{state.readingsCompleted}</span>
-                    <span className="hero-stat-label">Readings</span>
-                  </div>
-                  <div className="hero-stat">
-                    <span className="hero-stat-val">
-                      {completedChapters}/{totalChapters}
-                    </span>
-                    <span className="hero-stat-label">Chapters</span>
-                  </div>
-                  <div className="hero-stat">
-                    <span className="hero-stat-val">{masteredCount}/78</span>
-                    <span className="hero-stat-label">Mastered</span>
-                  </div>
+                <div className={`stage-card stage-card-center ${dailyPulled ? 'revealed' : ''}`}>
+                  <TarotCard
+                    card={dailyCard}
+                    isReversed={dailyReversed}
+                    flipped={dailyPulled}
+                    size="lg"
+                    eager
+                    showRevealHint={!dailyPulled}
+                    revealHintText="Pull Today’s Card"
+                    onClick={dailyPulled ? () => handleOpenCardInGrimoire(dailyCard) : handlePullDailyCard}
+                  />
                 </div>
               </div>
 
-              <div className="hero-deck-stage" aria-hidden="true">
-                <div className="stage-card stage-card-left">
-                  <img className="stage-back-img" src={cardBackImg} alt="" />
+              <div className="hero-copy">
+                <div className="eyebrow">
+                  {dailyPulled
+                    ? `Today’s Card · ${dailyCard?.element}${dailyReversed ? ' · Reversed' : ''}`
+                    : state.settings.deckScope === 'full'
+                      ? '78-Card Deck · Zero Quiz Required'
+                      : '22 Major Arcana · Zero Quiz Required'}
                 </div>
-                <div className="stage-card stage-card-right">
-                  <img className="stage-back-img" src={cardBackImg} alt="" />
-                </div>
-                <div className="stage-card stage-card-center">
-                  <TarotCard card={heroCenterCard} flipped size="lg" />
+
+                {!dailyPulled ? (
+                  <>
+                    <h1>Pull Today’s Card</h1>
+                    <p>
+                      A quiet two-minute ritual for your phone. Tap the card to turn it over—no
+                      memorizing, no scoring, just one vivid image to sit with today.
+                    </p>
+                    <div className="hero-cta-row">
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={handlePullDailyCard}
+                      >
+                        <Sparkles size={15} /> Pull Today’s Card
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-outline"
+                        onClick={() => setView('chronicle')}
+                      >
+                        Visit the Stories
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <div className="daily-reveal-card fade-in">
+                    <h1>{dailyCard?.name}</h1>
+                    <p className="daily-whisper">
+                      <RichText text={dailyOrientation?.advice || dailyCard?.prompt} />
+                    </p>
+                    {dailyCard?.energy?.somatic && (
+                      <p className="daily-somatic">{dailyCard.energy.somatic}</p>
+                    )}
+                    <div className="hero-cta-row" style={{ marginTop: '1rem' }}>
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        onClick={() => handleOpenCardInGrimoire(dailyCard)}
+                      >
+                        <BookOpen size={14} /> Open Card Note
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-sm"
+                        onClick={handleDrawAnotherDaily}
+                      >
+                        <RotateCcw size={14} /> Pull Another
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                <div className="hero-stats">
+                  <div className="hero-stat">
+                    <span className="hero-stat-val">{collectedCount}/78</span>
+                    <span className="hero-stat-label">Collected</span>
+                  </div>
+                  <div className="hero-stat">
+                    <span className="hero-stat-val">{completedChapters}/{totalChapters}</span>
+                    <span className="hero-stat-label">Stories</span>
+                  </div>
+                  <div className="hero-stat">
+                    <span className="hero-stat-val">{state.readingsCompleted}</span>
+                    <span className="hero-stat-label">Pulls</span>
+                  </div>
                 </div>
               </div>
             </section>
@@ -329,21 +444,6 @@ export default function App() {
             <OrnamentDivider />
 
             <section className="mode-grid mode-grid-4">
-              <button type="button" className="mode-card" onClick={() => setView('academy')}>
-                <div className="mode-card-top">
-                  <GraduationCap size={22} />
-                  <span className="eyebrow" style={{ fontSize: '0.62rem' }}>Masterclass</span>
-                </div>
-                <h3>The Academy</h3>
-                <p>
-                  Seven interactive lessons: image-first reading, elemental weather, the Suit × Stage
-                  formula lab, reversal lenses, and the Fool’s Journey.
-                </p>
-                <div className="mode-card-foot">
-                  {state.completedLessons.length}/{ACADEMY_LESSONS.length} lessons <ArrowRight size={12} />
-                </div>
-              </button>
-
               <button type="button" className="mode-card" onClick={() => setView('chronicle')}>
                 <div className="mode-card-top">
                   <ScrollText size={22} />
@@ -351,8 +451,8 @@ export default function App() {
                 </div>
                 <h3>The Chronicle</h3>
                 <p>
-                  Four recurring visitors—Camila, Marcus, Mira, and Jae-Min—return across three
-                  branching chapters shaped by your counsel.
+                  Four queer recurring visitors—Camila, Marcus, Mira, and Jae-Min—return across
+                  three chapters shaped by your counsel.
                 </p>
                 <div className="mode-card-foot">
                   {completedChapters}/{totalChapters} chapters sealed <ArrowRight size={12} />
@@ -362,30 +462,45 @@ export default function App() {
               <button type="button" className="mode-card" onClick={() => setView('salon')}>
                 <div className="mode-card-top">
                   <Compass size={22} />
-                  <span className="eyebrow" style={{ fontSize: '0.62rem' }}>Coaching</span>
+                  <span className="eyebrow" style={{ fontSize: '0.62rem' }}>Quick Pulls</span>
                 </div>
                 <h3>Practice Salon</h3>
                 <p>
-                  Guided readings with Observe-First cues, spoken reading voice, elemental
-                  synthesis, and master spread walkthroughs.
+                  Draw 1, 3, or 5 cards for a fresh visitor behind the parlor door—with optional
+                  intuition guesses when you’re in the mood.
                 </p>
                 <div className="mode-card-foot">
-                  4 spreads available <ArrowRight size={12} />
+                  Single draw ready <ArrowRight size={12} />
                 </div>
               </button>
 
               <button type="button" className="mode-card" onClick={() => setView('grimoire')}>
                 <div className="mode-card-top">
                   <BookOpen size={22} />
-                  <span className="eyebrow" style={{ fontSize: '0.62rem' }}>Study Codex</span>
+                  <span className="eyebrow" style={{ fontSize: '0.62rem' }}>Deck Codex</span>
                 </div>
                 <h3>The Grimoire</h3>
                 <p>
-                  Compare all four Fives or Queens, inspect symbols, flip reversal lenses, and keep
-                  your own intuitive notes per plate.
+                  Browse all 78 gilded plates, peek at upright and reversed meanings, and tuck your
+                  own whispers under any card.
                 </p>
                 <div className="mode-card-foot">
-                  {masteredCount} of 78 mastered <ArrowRight size={12} />
+                  {collectedCount} of 78 met <ArrowRight size={12} />
+                </div>
+              </button>
+
+              <button type="button" className="mode-card" onClick={() => setView('academy')}>
+                <div className="mode-card-top">
+                  <GraduationCap size={22} />
+                  <span className="eyebrow" style={{ fontSize: '0.62rem' }}>Optional Guide</span>
+                </div>
+                <h3>The Academy</h3>
+                <p>
+                  Seven relaxed interactive guides on reading pictures, elements, and reversals—zero
+                  exams required.
+                </p>
+                <div className="mode-card-foot">
+                  {state.completedLessons.length}/{ACADEMY_LESSONS.length} explored <ArrowRight size={12} />
                 </div>
               </button>
             </section>
@@ -395,13 +510,13 @@ export default function App() {
               <section className="sheet" style={{ marginTop: '1.8rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '0.5rem' }}>
                   <div>
-                    <div className="eyebrow">Parlor Record</div>
+                    <div className="eyebrow">Parlor Keepsake</div>
                     <h2 className="display-heading" style={{ fontSize: '1.15rem', marginTop: '0.15rem' }}>
-                      Recent Readings
+                      Recent Pulls
                     </h2>
                   </div>
                   <span style={{ fontSize: '0.88rem', fontStyle: 'italic', color: 'var(--ink-muted)' }}>
-                    Best streak: {state.bestStreak}
+                    {state.readingsCompleted} {state.readingsCompleted === 1 ? 'visit' : 'visits'} recorded
                   </span>
                 </div>
 
@@ -413,16 +528,17 @@ export default function App() {
                           {entry.querentName}
                         </strong>
                         <span style={{ marginLeft: '0.55rem', fontSize: '0.9rem', fontStyle: 'italic', color: 'var(--ink-muted)' }}>
-                          {entry.chapterTitle ? `Ch. ${entry.chapterTitle}` : entry.spreadName}
+                          {entry.chapterTitle
+                            ? entry.chapter
+                              ? `Ch. ${entry.chapter}: ${entry.chapterTitle}`
+                              : entry.chapterTitle
+                            : entry.spreadName}
                         </span>
                         <div style={{ fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>
                           {entry.cards.join(' · ')}
                         </div>
                       </div>
                       <div style={{ textAlign: 'right', fontFamily: 'var(--font-display)', fontSize: '0.72rem', letterSpacing: '0.1em' }}>
-                        <div style={{ color: entry.accuracy >= 70 ? 'var(--sage)' : 'var(--gold)' }}>
-                          {entry.accuracy}% Resonance
-                        </div>
                         <div style={{ color: 'var(--ink-muted)' }}>{entry.date}</div>
                       </div>
                     </div>
@@ -446,13 +562,13 @@ export default function App() {
         {view === 'salon' && (
           <section className="fade-in">
             <div style={{ textAlign: 'center', maxWidth: '640px', margin: '0 auto 1.35rem' }}>
-              <div className="eyebrow">Reading Simulator · Endless Practice</div>
+              <div className="eyebrow">Practice Salon · Visitors &amp; Spreads</div>
               <h1 className="display-heading" style={{ fontSize: 'clamp(1.7rem, 3.2vw, 2.35rem)', marginTop: '0.35rem' }}>
                 The Practice Salon
               </h1>
               <p className="italic-lead" style={{ margin: '0.45rem 0 0', fontSize: '1.08rem' }}>
-                Choose a traditional spread layout. A fresh visitor and dilemma await behind the
-                parlor door.
+                Start with a cozy single card or lay a fuller spread. A fresh visitor awaits behind
+                the parlor door.
               </p>
               <OrnamentDivider compact />
             </div>
@@ -534,6 +650,13 @@ export default function App() {
           />
         )}
       </main>
+
+      <footer className="atelier-colophon">
+        <span>
+          Inspired by the 1909 Smith-Waite tarot tradition — honoring artist{' '}
+          <strong>Pamela Colman Smith (&ldquo;Pixie&rdquo;)</strong>.
+        </span>
+      </footer>
 
       <SettingsDrawer
         open={settingsOpen}

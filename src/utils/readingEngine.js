@@ -97,8 +97,8 @@ export function buildInterpretationChoices(drawn, position, seed = '') {
       id: 'sibling',
       quality: 'miss',
       points: 20,
-      label: siblingCard.upright.keywords.slice(0, 2).map(capitalize).join(' · '),
-      text: siblingCard.upright.short,
+      label: getCardOrientationData(siblingCard, isReversed).keywords.slice(0, 2).map(capitalize).join(' · '),
+      text: getCardOrientationData(siblingCard, isReversed).short,
       explanation: `That current belongs more closely to ${siblingCard.name} (${siblingCard.upright.keywords.slice(0, 3).join(', ')}). Watch how ${card.name} carries a distinct shade.`,
       sourceHint: siblingCard.name,
     },
@@ -106,8 +106,8 @@ export function buildInterpretationChoices(drawn, position, seed = '') {
       id: 'contrast',
       quality: 'miss',
       points: 10,
-      label: contrastCard.upright.keywords.slice(0, 2).map(capitalize).join(' · '),
-      text: contrastCard.upright.short,
+      label: getCardOrientationData(contrastCard, isReversed).keywords.slice(0, 2).map(capitalize).join(' · '),
+      text: getCardOrientationData(contrastCard, isReversed).short,
       explanation: `That pulls from a very different element (${contrastCard.element} — ${contrastCard.name}) than ${card.name}’s ${card.element} energy.`,
       sourceHint: contrastCard.name,
     },
@@ -137,16 +137,23 @@ export function analyzeSpreadEnergy(drawnCards) {
     if (elements[card.element] !== undefined) elements[card.element] += 1;
   }
 
-  const dominantElement = Object.entries(elements).sort((a, b) => b[1] - a[1])[0][0];
+  const maxElementCount = Math.max(...Object.values(elements));
+  const topElements = Object.entries(elements)
+    .filter(([, count]) => count === maxElementCount)
+    .map(([name]) => name);
+  const dominantElement =
+    topElements.length === 1
+      ? topElements[0]
+      : topElements[deterministicHash(drawnCards.map((d) => d.card.id).join('-')) % topElements.length];
   const dominantKey =
     majors >= Math.ceil(drawnCards.length * 0.5) && drawnCards.length > 1
       ? 'Major Arcana'
       : dominantElement;
 
   const summaryMap = {
-    'Major Arcana': 'Fated turning points dominate this table—the dilemma echoes a larger life chapter beyond daily tactics.',
+    'Major Arcana': 'Pivotal turning points lead this table—the moment echoes a larger life chapter beyond daily tactics.',
     Fire: 'Fire leads the spread (Wands & active will): urgency, craft, courage, and restlessness steer the reading.',
-    Water: 'Water leads the spread (Cups & memory): emotional tides, grief, devotion, and quiet intuition shape every answer.',
+    Water: 'Water leads the spread (Cups & memory): emotional tides, grief, devotion, and deep intuition shape every answer.',
     Air: 'Air leads the spread (Swords & discernment): crisp truth, anxious stories, boundaries, and sharp choice hold sway.',
     Earth: 'Earth leads the spread (Pentacles & footing): patience, work, ledger, sanctuary, and steady craft anchor the outcome.',
   };
@@ -166,8 +173,8 @@ export function buildSynthesisOptions(energy) {
   const allOptions = [
     {
       id: 'Major Arcana',
-      title: 'A Fated Turning Point (Major-Heavy)',
-      desc: 'Larger soul-lessons and pivotal chapters outweigh small daily habits here.',
+      title: 'A Pivotal Turning Point (Major-Heavy)',
+      desc: 'Larger soul-lessons and defining chapters outweigh small daily habits here.',
     },
     {
       id: 'Fire',
@@ -182,7 +189,7 @@ export function buildSynthesisOptions(energy) {
     {
       id: 'Air',
       title: 'Truth, Mind & Clarity (Air Dominant)',
-      desc: 'Honest reckoning, mental loops, sharp words, and tough choices define this crossroad.',
+      desc: 'Candid reckoning, mental loops, sharp words, and tough choices define this crossroad.',
     },
     {
       id: 'Earth',
@@ -191,14 +198,20 @@ export function buildSynthesisOptions(energy) {
     },
   ];
 
-  // Always include the true dominant key + 3 others
+  // Always include the true dominant key + 3 deterministically shuffled others (no Earth giveaway)
   const correct = allOptions.find((o) => o.id === energy.dominantKey);
-  const others = allOptions.filter((o) => o.id !== energy.dominantKey).slice(0, 3);
+  const seed = `${energy.dominantKey}-${energy.majors}-${energy.reversals}-${Object.values(energy.elements).join('')}`;
+  const others = allOptions
+    .filter((o) => o.id !== energy.dominantKey)
+    .map((o) => ({ o, sort: deterministicHash(`${seed}-${o.id}`) }))
+    .sort((a, b) => a.sort - b.sort)
+    .slice(0, 3)
+    .map((x) => x.o);
   return [correct, ...others].sort((a, b) => a.id.localeCompare(b.id));
 }
 
 export function getMasterRank(xp) {
-  if (xp >= 1800) return { title: 'Grand Hierophant', tier: 5, next: null };
+  if (xp >= 1800) return { title: 'Keeper of the Threshold', tier: 5, next: null };
   if (xp >= 1100) return { title: 'Keeper of the Table', tier: 4, next: 1800 };
   if (xp >= 600) return { title: 'Lantern Seeker', tier: 3, next: 1100 };
   if (xp >= 250) return { title: 'Candlelight Reader', tier: 2, next: 600 };
