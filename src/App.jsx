@@ -357,7 +357,7 @@ export default function App() {
                     size="lg"
                     eager
                     showRevealHint={!dailyPulled}
-                    revealHintText="Pull Today’s Card"
+                    revealHintText="Tap to Turn"
                     onClick={dailyPulled ? () => handleOpenCardInGrimoire(dailyCard) : handlePullDailyCard}
                   />
                 </div>
@@ -374,7 +374,7 @@ export default function App() {
 
                 {!dailyPulled ? (
                   <>
-                    <h1>Pull Today’s Card</h1>
+                    <h1>Today’s Card</h1>
                     <p>
                       A quiet two-minute ritual for your phone. Tap the card to turn it over—no
                       memorizing, no scoring, just one vivid image to sit with today.
@@ -435,7 +435,7 @@ export default function App() {
                   </div>
                   <div className="hero-stat">
                     <span className="hero-stat-val">{state.readingsCompleted}</span>
-                    <span className="hero-stat-label">Pulls</span>
+                    <span className="hero-stat-label">{state.readingsCompleted === 1 ? 'Pull' : 'Pulls'}</span>
                   </div>
                 </div>
               </div>
