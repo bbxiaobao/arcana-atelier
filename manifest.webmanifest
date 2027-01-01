@@ -1,0 +1,16 @@
+{
+  "name": "The Arcana Atelier",
+  "short_name": "Arcana Atelier",
+  "description": "A cozy dark-botanical 78-card Smith-Waite tarot ritual game with daily pulls, queer parlor stories, and a gilded collector's album.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f2e8d4",
+  "theme_color": "#f2e8d4",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%23f2e8d4'/%3E%3Ccircle cx='96' cy='96' r='70' fill='none' stroke='%239d762b' stroke-width='8'/%3E%3Cpath d='M96 34l10.5 45.5L149 53l-31.2 34.5L158 96l-40.8 8.6L149 139l-42.2-26.4L96 158l-10.5-45.4L43 139l31.2-34.4L34 96l40.8-8.5L43 53l42.5 26.5z' fill='%239d762b'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}
