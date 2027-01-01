@@ -39,6 +39,7 @@ export const CHIME_TIMBRES = [
   {
     id: 'brass',
     name: 'Brass Bell',
+    shortLabel: 'Brass',
     desc: 'Warm vintage parlor chime (sine harmonics).',
     isUnlocked: () => true,
     hint: 'Always open',
@@ -46,6 +47,7 @@ export const CHIME_TIMBRES = [
   {
     id: 'crystal',
     name: 'Crystal Glass',
+    shortLabel: 'Crystal',
     desc: 'Airy high-shimmer octave bells.',
     isUnlocked: ({ collected }) => collected >= 8,
     hint: 'Meet 8 cards',
@@ -53,6 +55,7 @@ export const CHIME_TIMBRES = [
   {
     id: 'harp',
     name: 'Warm Harp',
+    shortLabel: 'Harp',
     desc: 'Soft plucked parlor harp strings.',
     isUnlocked: ({ collected }) => collected >= 18,
     hint: 'Meet 18 cards',

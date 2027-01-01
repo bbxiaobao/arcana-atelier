@@ -87,7 +87,7 @@ export function SettingsDrawer({
                   }}
                 >
                   {!unlocked ? '🔒 ' : ''}
-                  {chime.name.split(' ')[0]}
+                  {chime.shortLabel || chime.name}
                 </button>
               );
             })}
