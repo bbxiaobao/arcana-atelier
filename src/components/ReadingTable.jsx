@@ -407,18 +407,41 @@ export function ReadingTable({
           </div>
 
           {showHint && activeTrueData && (
-            <div className="hint-box">
-              <span style={{ fontFamily: 'var(--font-display)', fontSize: '0.65rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--gold)', marginRight: '0.3rem' }}>
-                Keywords:
-              </span>
-              {activeTrueData.keywords.map((kw) => (
-                <span className="keyword-pill" key={kw}>
-                  {kw}
+            <div className="hint-box coaching-hint-box">
+              <div className="coaching-row">
+                <span className="coaching-tag">
+                  {activeDrawn.card.arcana === 'minor' ? 'Formula' : 'Journey Act'}
                 </span>
-              ))}
-              <span style={{ marginLeft: 'auto', fontSize: '0.88rem', fontStyle: 'italic' }}>
-                Element: {activeDrawn.card.element} · {activeDrawn.card.astrology}
-              </span>
+                <span>
+                  {activeDrawn.card.arcana === 'minor'
+                    ? `${activeDrawn.card.formula?.numberLens?.split('—')[0]?.trim()} + ${activeDrawn.card.element} (${activeDrawn.card.formula?.suitLens?.split('—')[0]?.trim()})`
+                    : `${activeDrawn.card.journey?.actTitle} — ${activeDrawn.card.journey?.lesson}`}
+                </span>
+              </div>
+              <div className="coaching-row">
+                <span className="coaching-tag">See First</span>
+                <span>
+                  {activeDrawn.card.visualAnchors?.[0]
+                    ? `${activeDrawn.card.visualAnchors[0].symbol}: ${activeDrawn.card.visualAnchors[0].lookFor}`
+                    : activeDrawn.card.imagery}
+                </span>
+              </div>
+              <div className="coaching-row">
+                <span className="coaching-tag">Feel</span>
+                <span>
+                  {activeDrawn.card.energy?.tempo} · {activeDrawn.card.energy?.somatic}
+                  {activeDrawn.isReversed && activeDrawn.card.reversalLens
+                    ? ` · Reversal Lens: ${activeDrawn.card.reversalLens.mode}`
+                    : ''}
+                </span>
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', alignItems: 'center', marginTop: '0.2rem' }}>
+                {activeTrueData.keywords.map((kw) => (
+                  <span className="keyword-pill" key={kw}>
+                    {kw}
+                  </span>
+                ))}
+              </div>
             </div>
           )}
 
@@ -474,14 +497,31 @@ export function ReadingTable({
                 )}
               </div>
               <p style={{ margin: 0, fontSize: '1.01rem' }}>{activeAnswer.explanation}</p>
-              {activeAnswer.quality !== 'best' && (
-                <p style={{ margin: '0.2rem 0 0', fontSize: '0.96rem', color: 'var(--ink-secondary)' }}>
-                  <strong>Classic RWS core:</strong> {activeTrueData.core}
+              <div className="voice-callout compact">
+                <div className="eyebrow" style={{ fontSize: '0.58rem' }}>
+                  How to Speak This {activeDrawn.isReversed ? 'Reversed' : 'Upright'} Card Aloud
+                </div>
+                <p>
+                  {activeDrawn.isReversed
+                    ? activeDrawn.card.readingVoice?.reversed
+                    : activeDrawn.card.readingVoice?.upright}
+                </p>
+              </div>
+              {activeDrawn.card.shadowWatch && (
+                <p style={{ margin: '0.2rem 0 0', fontSize: '0.92rem', color: 'var(--ink-secondary)' }}>
+                  <strong>Beginner watch:</strong> {activeDrawn.card.shadowWatch}
                 </p>
               )}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.6rem', flexWrap: 'wrap', gap: '0.5rem' }}>
-                <span style={{ fontSize: '0.88rem', fontStyle: 'italic', color: 'var(--ink-muted)' }}>
-                  Imagery: {activeDrawn.card.imagery}
+              {activeDrawn.card.contrast && (
+                <p style={{ margin: '0.12rem 0 0', fontSize: '0.9rem', fontStyle: 'italic', color: 'var(--ink-muted)' }}>
+                  Compare with <strong>{activeDrawn.card.contrast.cardName}</strong>: {activeDrawn.card.contrast.diff}
+                </p>
+              )}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.55rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+                <span style={{ fontSize: '0.86rem', fontStyle: 'italic', color: 'var(--ink-muted)' }}>
+                  {activeDrawn.isReversed && activeDrawn.card.reversalLens
+                    ? `Reversal lens: ${activeDrawn.card.reversalLens.mode} — ${activeDrawn.card.reversalLens.cue}`
+                    : `Visual anchor: ${activeDrawn.card.visualAnchors?.[0]?.symbol || activeDrawn.card.imagery}`}
                 </span>
                 <button type="button" className="btn btn-primary btn-sm" onClick={handleAdvanceAfterInterpret}>
                   {!allInterpreted
@@ -651,6 +691,27 @@ export function ReadingTable({
               </p>
             </div>
           )}
+
+          {/* How to Weave This Spread Aloud */}
+          <div className="voice-callout" style={{ marginBottom: '1.15rem' }}>
+            <div className="eyebrow" style={{ marginBottom: '0.35rem' }}>
+              Master Reader Walkthrough · How to Speak This Spread as One Story
+            </div>
+            <p style={{ margin: 0, fontSize: '1rem', lineHeight: 1.55 }}>
+              {deckPool.map((d, i) => {
+                const pos = spread.positions[i].label;
+                const voice = (d.isReversed ? d.card.readingVoice?.reversed : d.card.readingVoice?.upright) || '';
+                const cleanVoice = voice.replace(/^[“"]+|[”"]+$/g, '');
+                return (
+                  <span key={d.card.id}>
+                    <strong>{pos} ({d.card.name}{d.isReversed ? ' · R' : ''}):</strong>{' '}
+                    {cleanVoice}
+                    {i < deckPool.length - 1 ? ' ' : ''}
+                  </span>
+                );
+              })}
+            </p>
+          </div>
 
           <OrnamentDivider compact />
 

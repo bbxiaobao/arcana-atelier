@@ -23,6 +23,10 @@ export const DEFAULT_STATE = {
   chronicle: {},
   // recent salon & chronicle readings (max 20)
   journal: [],
+  // completed Academy lesson IDs
+  completedLessons: [],
+  // personal intuitive notes per cardId -> string
+  studyNotes: {},
 };
 
 export function loadState() {
@@ -38,6 +42,8 @@ export function loadState() {
       mastery: parsed.mastery || {},
       chronicle: parsed.chronicle || {},
       journal: Array.isArray(parsed.journal) ? parsed.journal.slice(0, 20) : [],
+      completedLessons: Array.isArray(parsed.completedLessons) ? parsed.completedLessons : [],
+      studyNotes: parsed.studyNotes || {},
     };
   } catch {
     return DEFAULT_STATE;

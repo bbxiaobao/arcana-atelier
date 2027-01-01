@@ -4,6 +4,7 @@ import {
   BookOpen,
   Compass,
   Feather,
+  GraduationCap,
   ScrollText,
   SlidersHorizontal,
   Sparkles,
@@ -13,6 +14,7 @@ import {
 import { FULL_DECK, getCardById } from './data/deck.js';
 import { SPREAD_LIST } from './data/spreads.js';
 import { QUERENTS, SALON_PROMPTS } from './data/stories.js';
+import { ACADEMY_LESSONS } from './data/foundations.js';
 import { getMasterRank } from './utils/readingEngine.js';
 import {
   computeMasteryLevel,
@@ -25,6 +27,7 @@ import { TarotCard } from './components/TarotCard.jsx';
 import { ReadingTable } from './components/ReadingTable.jsx';
 import { ChronicleView } from './components/ChronicleView.jsx';
 import { GrimoireView } from './components/GrimoireView.jsx';
+import { AcademyView } from './components/AcademyView.jsx';
 import { SettingsDrawer } from './components/SettingsDrawer.jsx';
 import cardBackImg from './assets/card-back.jpg';
 
@@ -35,10 +38,11 @@ function pickSalonPrompt(prevName = '') {
 
 export default function App() {
   const [state, setState] = useState(loadState);
-  const [view, setView] = useState('home'); // 'home' | 'chronicle' | 'salon' | 'grimoire' | 'reading'
+  const [view, setView] = useState('home'); // 'home' | 'academy' | 'chronicle' | 'salon' | 'grimoire' | 'reading'
   const [selectedSpreadId, setSelectedSpreadId] = useState('soa');
   const [activeSession, setActiveSession] = useState(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [grimoireExternalCard, setGrimoireExternalCard] = useState(null);
 
   useEffect(() => {
     saveState(state);
@@ -163,6 +167,32 @@ export default function App() {
     setView('home');
   };
 
+  const handleToggleLessonComplete = (lessonId) => {
+    setState((prev) => {
+      const exists = prev.completedLessons.includes(lessonId);
+      const nextLessons = exists
+        ? prev.completedLessons.filter((id) => id !== lessonId)
+        : [...prev.completedLessons, lessonId];
+      return {
+        ...prev,
+        xp: exists ? prev.xp : prev.xp + 25,
+        completedLessons: nextLessons,
+      };
+    });
+  };
+
+  const handleSaveStudyNote = (cardId, noteText) => {
+    setState((prev) => ({
+      ...prev,
+      studyNotes: { ...prev.studyNotes, [cardId]: noteText },
+    }));
+  };
+
+  const handleOpenCardInGrimoire = (card) => {
+    setGrimoireExternalCard(card);
+    setView('grimoire');
+  };
+
   return (
     <div className="app-shell">
       {/* Persistent Atelier Header */}
@@ -178,6 +208,7 @@ export default function App() {
         <nav className="site-nav" aria-label="Primary navigation">
           {[
             ['home', 'Parlor', Sparkles],
+            ['academy', 'Academy', GraduationCap],
             ['chronicle', 'Chronicle', ScrollText],
             ['salon', 'Salon', Compass],
             ['grimoire', 'Grimoire', BookOpen],
@@ -231,35 +262,40 @@ export default function App() {
             <section className="home-hero">
               <div className="hero-copy">
                 <div className="eyebrow">
-                  {state.settings.deckScope === 'full' ? '78-Card Rider-Waite-Smith Deck' : '22 Major Arcana'}
+                  {state.settings.deckScope === 'full' ? '78-Card Intuitive RWS Masterclass' : '22 Major Arcana'}
                   {' · '}
                   {state.settings.reversals ? 'Reversals Active' : 'Upright Only'}
                 </div>
-                <h1>Read the Cards. Shape Every Story.</h1>
+                <h1>Read the Image. Trust Your Intuition.</h1>
                 <p>
-                  Welcome to your quiet parchment parlor. Practice real Rider-Waite-Smith symbolism
-                  across branching querent chronicles, interactive spreads, and a living grimoire
-                  that tracks every plate you master.
+                  A masterclass parlor where you learn to read Rider-Waite-Smith tarot by seeing
+                  story, element, stage, and energy — never rote flashcard memorization.
                 </p>
 
                 <div className="hero-cta-row">
                   <button
                     type="button"
                     className="btn btn-primary"
-                    onClick={() => setView('chronicle')}
+                    onClick={() => setView('academy')}
                   >
-                    Enter Chronicle <ArrowRight size={15} />
+                    Start Academy <ArrowRight size={15} />
                   </button>
                   <button
                     type="button"
                     className="btn btn-outline"
-                    onClick={() => handleStartSalon('soa')}
+                    onClick={() => setView('chronicle')}
                   >
-                    Quick Reading
+                    Enter Chronicle
                   </button>
                 </div>
 
                 <div className="hero-stats">
+                  <div className="hero-stat">
+                    <span className="hero-stat-val">
+                      {state.completedLessons.length}/{ACADEMY_LESSONS.length}
+                    </span>
+                    <span className="hero-stat-label">Lessons</span>
+                  </div>
                   <div className="hero-stat">
                     <span className="hero-stat-val">{state.readingsCompleted}</span>
                     <span className="hero-stat-label">Readings</span>
@@ -272,11 +308,7 @@ export default function App() {
                   </div>
                   <div className="hero-stat">
                     <span className="hero-stat-val">{masteredCount}/78</span>
-                    <span className="hero-stat-label">Plates Mastered</span>
-                  </div>
-                  <div className="hero-stat">
-                    <span className="hero-stat-val">{state.xp} XP</span>
-                    <span className="hero-stat-label">{rank.title}</span>
+                    <span className="hero-stat-label">Mastered</span>
                   </div>
                 </div>
               </div>
@@ -296,7 +328,22 @@ export default function App() {
 
             <OrnamentDivider />
 
-            <section className="mode-grid">
+            <section className="mode-grid mode-grid-4">
+              <button type="button" className="mode-card" onClick={() => setView('academy')}>
+                <div className="mode-card-top">
+                  <GraduationCap size={22} />
+                  <span className="eyebrow" style={{ fontSize: '0.62rem' }}>Masterclass</span>
+                </div>
+                <h3>The Academy</h3>
+                <p>
+                  Seven interactive lessons: image-first reading, elemental weather, the Suit × Stage
+                  formula lab, reversal lenses, and the Fool’s Journey.
+                </p>
+                <div className="mode-card-foot">
+                  {state.completedLessons.length}/{ACADEMY_LESSONS.length} lessons <ArrowRight size={12} />
+                </div>
+              </button>
+
               <button type="button" className="mode-card" onClick={() => setView('chronicle')}>
                 <div className="mode-card-top">
                   <ScrollText size={22} />
@@ -305,7 +352,7 @@ export default function App() {
                 <h3>The Chronicle</h3>
                 <p>
                   Four recurring visitors—Camila, Marcus, Mira, and Jae-Min—return across three
-                  branching chapters. Draw cards, read faithfully, and guide their fate with counsel.
+                  branching chapters shaped by your counsel.
                 </p>
                 <div className="mode-card-foot">
                   {completedChapters}/{totalChapters} chapters sealed <ArrowRight size={12} />
@@ -315,12 +362,12 @@ export default function App() {
               <button type="button" className="mode-card" onClick={() => setView('salon')}>
                 <div className="mode-card-top">
                   <Compass size={22} />
-                  <span className="eyebrow" style={{ fontSize: '0.62rem' }}>Simulator</span>
+                  <span className="eyebrow" style={{ fontSize: '0.62rem' }}>Coaching</span>
                 </div>
                 <h3>Practice Salon</h3>
                 <p>
-                  Endless randomized querents across Single, Three-Card Horizon, Counsel, and
-                  Five-Card Cross spreads with elemental synthesis and master critiques.
+                  Guided readings with Observe-First cues, spoken reading voice, elemental
+                  synthesis, and master spread walkthroughs.
                 </p>
                 <div className="mode-card-foot">
                   4 spreads available <ArrowRight size={12} />
@@ -330,12 +377,12 @@ export default function App() {
               <button type="button" className="mode-card" onClick={() => setView('grimoire')}>
                 <div className="mode-card-top">
                   <BookOpen size={22} />
-                  <span className="eyebrow" style={{ fontSize: '0.62rem' }}>Codex</span>
+                  <span className="eyebrow" style={{ fontSize: '0.62rem' }}>Study Codex</span>
                 </div>
                 <h3>The Grimoire</h3>
                 <p>
-                  Study every plate in the 78-card deck—custom engravings, upright and reversed
-                  meanings, classical imagery notes, and reflection prompts.
+                  Compare all four Fives or Queens, inspect symbols, flip reversal lenses, and keep
+                  your own intuitive notes per plate.
                 </p>
                 <div className="mode-card-foot">
                   {masteredCount} of 78 mastered <ArrowRight size={12} />
@@ -451,8 +498,27 @@ export default function App() {
           </section>
         )}
 
+        {/* ===== ACADEMY MASTERCLASS ===== */}
+        {view === 'academy' && (
+          <AcademyView
+            completedLessons={state.completedLessons}
+            onToggleLessonComplete={handleToggleLessonComplete}
+            onOpenCardInGrimoire={handleOpenCardInGrimoire}
+            onJumpToSalon={() => setView('salon')}
+          />
+        )}
+
         {/* ===== GRIMOIRE CODEX ===== */}
-        {view === 'grimoire' && <GrimoireView mastery={state.mastery} />}
+        {view === 'grimoire' && (
+          <GrimoireView
+            key={grimoireExternalCard?.id || 'grimoire'}
+            mastery={state.mastery}
+            studyNotes={state.studyNotes}
+            onSaveNote={handleSaveStudyNote}
+            initialCard={grimoireExternalCard}
+            onClearInitialCard={() => setGrimoireExternalCard(null)}
+          />
+        )}
 
         {/* ===== ACTIVE READING TABLE ===== */}
         {view === 'reading' && activeSession && (
