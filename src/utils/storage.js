@@ -35,23 +35,73 @@ export const DEFAULT_STATE = {
   postcards: [],
 };
 
+function isPlainObject(val) {
+  return Boolean(val) && typeof val === 'object' && !Array.isArray(val);
+}
+
 export function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_STATE;
     const parsed = JSON.parse(raw);
+    if (!isPlainObject(parsed)) return DEFAULT_STATE;
+
+    const mastery = {};
+    if (isPlainObject(parsed.mastery)) {
+      for (const [cardId, entry] of Object.entries(parsed.mastery)) {
+        if (isPlainObject(entry)) {
+          mastery[cardId] = {
+            seen: Number.isFinite(entry.seen) && entry.seen >= 0 ? entry.seen : 0,
+            correct: Number.isFinite(entry.correct) && entry.correct >= 0 ? entry.correct : 0,
+          };
+        }
+      }
+    }
+
+    const journal = Array.isArray(parsed.journal)
+      ? parsed.journal
+          .filter((entry) => isPlainObject(entry) && Array.isArray(entry.cards))
+          .slice(0, 20)
+      : [];
+
+    const postcards = Array.isArray(parsed.postcards)
+      ? parsed.postcards
+          .filter((pc) => isPlainObject(pc) && typeof pc.id === 'string' && typeof pc.from === 'string')
+          .slice(0, 12)
+      : [];
+
+    const dailyDraw =
+      isPlainObject(parsed.dailyDraw) && typeof parsed.dailyDraw.cardId === 'string'
+        ? parsed.dailyDraw
+        : null;
+
     return {
       ...DEFAULT_STATE,
-      ...parsed,
-      settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
-      traits: { ...DEFAULT_STATE.traits, ...(parsed.traits || {}) },
-      mastery: parsed.mastery || {},
-      chronicle: parsed.chronicle || {},
-      journal: Array.isArray(parsed.journal) ? parsed.journal.slice(0, 20) : [],
-      completedLessons: Array.isArray(parsed.completedLessons) ? parsed.completedLessons : [],
-      studyNotes: parsed.studyNotes || {},
-      dailyDraw: parsed.dailyDraw || null,
-      postcards: Array.isArray(parsed.postcards) ? parsed.postcards.slice(0, 12) : [],
+      xp: Number.isFinite(parsed.xp) && parsed.xp >= 0 ? parsed.xp : 0,
+      readingsCompleted:
+        Number.isFinite(parsed.readingsCompleted) && parsed.readingsCompleted >= 0
+          ? parsed.readingsCompleted
+          : 0,
+      streak: Number.isFinite(parsed.streak) && parsed.streak >= 0 ? parsed.streak : 0,
+      bestStreak:
+        Number.isFinite(parsed.bestStreak) && parsed.bestStreak >= 0 ? parsed.bestStreak : 0,
+      settings: {
+        ...DEFAULT_STATE.settings,
+        ...(isPlainObject(parsed.settings) ? parsed.settings : {}),
+      },
+      traits: {
+        ...DEFAULT_STATE.traits,
+        ...(isPlainObject(parsed.traits) ? parsed.traits : {}),
+      },
+      mastery,
+      chronicle: isPlainObject(parsed.chronicle) ? parsed.chronicle : {},
+      journal,
+      completedLessons: Array.isArray(parsed.completedLessons)
+        ? parsed.completedLessons.filter((id) => typeof id === 'string')
+        : [],
+      studyNotes: isPlainObject(parsed.studyNotes) ? parsed.studyNotes : {},
+      dailyDraw,
+      postcards,
     };
   } catch {
     return DEFAULT_STATE;

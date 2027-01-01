@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowRight, RotateCw, Search, X } from 'lucide-react';
 import { FULL_DECK, getCardById, getSuitLabel } from '../data/deck.js';
 import { CardArtwork } from './CardArtwork.jsx';
@@ -49,10 +49,19 @@ export function GrimoireView({
 
   const [collectionFilter, setCollectionFilter] = useState('all'); // 'all' | 'collected' | 'gilded' | 'veiled'
 
-  const closeModal = () => {
+  const closeModal = useCallback(() => {
     setSelectedCard(null);
     onClearInitialCard?.();
-  };
+  }, [onClearInitialCard]);
+
+  useEffect(() => {
+    if (!selectedCard) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') closeModal();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedCard, closeModal]);
 
   const seenCount = FULL_DECK.filter((c) => (mastery[c.id]?.seen || 0) > 0).length;
   const gildedCount = FULL_DECK.filter((c) => (mastery[c.id]?.seen || 0) >= 3).length;

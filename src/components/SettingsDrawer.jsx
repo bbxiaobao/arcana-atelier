@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Lock, RotateCcw, X } from 'lucide-react';
 import { CHIME_TIMBRES, PARLOR_CLOTHS } from '../data/keepsakes.js';
 import { playChime, setChimeTimbre } from '../utils/sound.js';
@@ -14,14 +14,23 @@ export function SettingsDrawer({
 }) {
   const [confirmingReset, setConfirmingReset] = useState(false);
 
+  const handleClose = useCallback(() => {
+    setConfirmingReset(false);
+    onClose();
+  }, [onClose]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') handleClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, handleClose]);
+
   if (!open) return null;
 
   const progress = { collected: collectedCount, chapters: completedChapters };
-
-  const handleClose = () => {
-    setConfirmingReset(false);
-    onClose();
-  };
 
   return (
     <div className="drawer-backdrop" onClick={handleClose} role="dialog" aria-modal="true" aria-label="Atelier Settings">

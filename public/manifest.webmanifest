@@ -1,7 +1,7 @@
 {
   "name": "The Arcana Atelier",
   "short_name": "Arcana Atelier",
-  "description": "Practice reading the 78-card Rider-Waite-Smith tarot deck through parlor stories and spreads.",
+  "description": "A cozy dark-botanical 78-card Smith-Waite tarot ritual game with daily pulls, queer parlor stories, and a gilded collector's album.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f2e8d4",
